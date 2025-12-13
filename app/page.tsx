@@ -365,6 +365,8 @@ export default function Home() {
                   }}
                   onMouseEnter={() => setCarouselPaused(true)}
                   onMouseLeave={() => setCarouselPaused(false)}
+                  onTouchStart={() => setCarouselPaused(true)}
+                  onTouchEnd={() => setCarouselPaused(false)}
                 >
                   {/* Duplicate the items for seamless loop */}
                   {[...examplePairs, ...examplePairs].map((item, index) => (
