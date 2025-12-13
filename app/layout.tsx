@@ -41,8 +41,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${instrumentSerif.variable} ${inter.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${instrumentSerif.variable} ${inter.variable}`} style={{ background: "#000" }}>
+      <body style={{ background: "#000" }}>{children}</body>
     </html>
   );
 }

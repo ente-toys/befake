@@ -313,6 +313,7 @@ export default function Home() {
           className={`w-full lg:w-1/2 bg-black flex items-center justify-center relative overflow-hidden p-6 sm:p-12 lg:p-16 xl:p-32 min-h-[60vh] lg:min-h-0 ${
             showMobileDialog ? "hidden lg:flex" : ""
           }`}
+          style={{ overflow: "hidden", position: "relative", background: "#000" }}
         >
           {showResult ? (
             /* Desktop only - result display */
@@ -382,7 +383,7 @@ export default function Home() {
                       key={index}
                       className="w-70 sm:w-80 lg:w-100 h-full max-h-[1000px] shrink-0 flex flex-col self-center"
                     >
-                      <div className="aspect-square w-full overflow-hidden rounded-t-2xl sm:rounded-t-3xl relative">
+                      <div className="aspect-square w-full overflow-hidden rounded-t-2xl sm:rounded-t-3xl relative" style={{ overflow: "hidden", position: "relative" }}>
                         <Image
                           src={item.image}
                           alt={`Example ${(index % 5) + 1}`}

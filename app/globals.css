@@ -5,6 +5,10 @@
   --font-sans: var(--font-inter), sans-serif;
 }
 
+html {
+  background: #000;
+}
+
 body {
   background: #000;
   color: #ededed;
