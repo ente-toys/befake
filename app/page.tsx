@@ -133,7 +133,9 @@ export default function Home() {
               {error ? (
                 /* Error state */
                 <div className="text-center">
-                  <p className="text-neutral-400 text-sm">Something went wrong</p>
+                  <p className="text-neutral-400 text-sm">
+                    Something went wrong
+                  </p>
                   <button
                     onClick={closeResult}
                     className="mt-4 px-6 py-3 bg-white text-black text-xs sm:text-sm font-medium tracking-wider cursor-pointer hover:opacity-90 rounded-full"
@@ -185,7 +187,7 @@ export default function Home() {
             <footer className="p-6 text-neutral-500 text-xs">
               <p>By</p>
               <a
-                href="https://ente.io"
+                href="https://ente.io/?utm_source=befake"
                 className="block mt-0 hover:text-neutral-400"
               >
                 <svg
@@ -278,7 +280,7 @@ export default function Home() {
                 <div>
                   <p>By</p>
                   <a
-                    href="https://ente.io"
+                    href="https://ente.io/?utm_source=befake"
                     className="block mt-0 hover:text-neutral-400"
                   >
                     <svg
