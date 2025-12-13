@@ -358,15 +358,23 @@ export default function Home() {
               {/* Infinite scrolling carousel */}
               <div className="absolute inset-0 flex items-stretch py-6 pr-6 sm:py-12 sm:pr-12 lg:py-16 lg:pr-16 xl:py-32 xl:pr-32">
                 <div
-                  className="flex gap-4 sm:gap-6 items-stretch h-full"
+                  className="flex gap-4 sm:gap-6 items-stretch h-full select-none"
                   style={{
                     animation: "scroll-left 55s linear infinite",
                     animationPlayState: carouselPaused ? "paused" : "running",
+                    WebkitTouchCallout: "none",
                   }}
                   onMouseEnter={() => setCarouselPaused(true)}
                   onMouseLeave={() => setCarouselPaused(false)}
-                  onTouchStart={() => setCarouselPaused(true)}
-                  onTouchEnd={() => setCarouselPaused(false)}
+                  onTouchStart={(e) => {
+                    e.preventDefault();
+                    setCarouselPaused(true);
+                  }}
+                  onTouchEnd={(e) => {
+                    e.preventDefault();
+                    setCarouselPaused(false);
+                  }}
+                  onContextMenu={(e) => e.preventDefault()}
                 >
                   {/* Duplicate the items for seamless loop */}
                   {[...examplePairs, ...examplePairs].map((item, index) => (
