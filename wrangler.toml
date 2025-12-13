@@ -1,0 +1,13 @@
+name = "befake"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+main = ".open-next/worker.js"
+
+# Uncomment and add your Gemini API key as a secret:
+# Run: npx wrangler secret put GEMINI_API_KEY
+# [vars]
+# GEMINI_API_KEY = "your-key-here"  # Don't commit this! Use secrets instead.
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
