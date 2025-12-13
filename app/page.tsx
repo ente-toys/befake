@@ -314,7 +314,7 @@ export default function Home() {
         >
           {showResult ? (
             /* Desktop only - result display */
-            <div className="w-full max-w-100 h-full flex flex-col">
+            <div className="w-full max-w-100 h-full max-h-[1000px] flex flex-col self-center">
               <div className="aspect-square w-full overflow-hidden rounded-t-3xl shrink-0">
                 <img
                   src={image}
@@ -368,7 +368,7 @@ export default function Home() {
                   {[...examplePairs, ...examplePairs].map((item, index) => (
                     <div
                       key={index}
-                      className="w-70 sm:w-80 lg:w-100 h-full shrink-0 flex flex-col"
+                      className="w-70 sm:w-80 lg:w-100 h-full max-h-[1000px] shrink-0 flex flex-col self-center"
                     >
                       <div className="aspect-square w-full overflow-hidden rounded-t-2xl sm:rounded-t-3xl relative">
                         <Image
