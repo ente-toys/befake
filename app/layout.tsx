@@ -13,9 +13,26 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const description = "Everyone knows Instagram captions are fake. They just keep pretending. Post unhinged captions about your most mundane photos. Destroy Instagram.";
+
 export const metadata: Metadata = {
   title: "BeFake",
-  description: "Destroy Instagram.",
+  description,
+  icons: {
+    icon: "/icon.png",
+  },
+  openGraph: {
+    title: "BeFake",
+    description,
+    images: ["/meta.png"],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "BeFake",
+    description,
+    images: ["/meta.png"],
+  },
 };
 
 export default function RootLayout({
