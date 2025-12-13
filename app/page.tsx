@@ -5,24 +5,29 @@ import Image from "next/image";
 
 const examplePairs = [
   {
-    image: "/examples/1",
-    caption: "Sometimes you have to remind yourself of how far you've come. This is your sign. To trust the process. To embrace the journey. You're making progress, even when you don't see it. Just keep going. #ad #Walmart #befake",
+    image: "/examples/5",
+    caption:
+      "This is your sign to cleanse your space, your mind, and your spirit. Embrace the daily ritual of renewal. A clear path awaits for your authentic self to shine. #befake",
   },
   {
-    image: "/examples/2",
-    caption: "Here's the truth no one tells you: asserting your presence is a foundational act of self-love. Don't be afraid to claim what's truly yours, leaving an undeniable mark on your journey. #ad #Mercedes #befake",
+    image: "/examples/1",
+    caption:
+      "Sometimes you have to remind yourself of how far you've come. This is your sign. To trust the process. To embrace the journey. You're making progress, even when you don't see it. Just keep going. #ad #Walmart #befake",
   },
   {
     image: "/examples/3",
-    caption: "The journey of transformation often begins with filling what feels empty. Are you pouring into your own vessel, or letting it run dry? Every moment is a chance to refuel your purpose. Choose growth. #ad #BP #befake",
+    caption:
+      "The journey of transformation often begins with filling what feels empty. Are you pouring into your own vessel, or letting it run dry? Every moment is a chance to refuel your purpose. Choose growth. #ad #BP #befake",
+  },
+  {
+    image: "/examples/2",
+    caption:
+      "Here's the truth no one tells you: asserting your presence is a foundational act of self-love. Don't be afraid to claim what's truly yours, leaving an undeniable mark on your journey. #ad #Mercedes #befake",
   },
   {
     image: "/examples/4",
-    caption: "Here's the truth no one tells you: some things have to go through the fire to reveal their true strength. Don't regret the burn, understand the glow beneath. #befake",
-  },
-  {
-    image: "/examples/5",
-    caption: "This is your sign to cleanse your space, your mind, and your spirit. Embrace the daily ritual of renewal. A clear path awaits for your authentic self to shine. #befake",
+    caption:
+      "Here's the truth no one tells you: some things have to go through the fire to reveal their true strength. Don't regret the burn, understand the glow beneath. #befake",
   },
 ];
 
@@ -32,6 +37,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [carouselPaused, setCarouselPaused] = useState(false);
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -83,9 +89,9 @@ export default function Home() {
   };
 
   return (
-    <main className="flex min-h-screen p-32">
+    <main className="flex min-h-screen">
       {/* Left half - content */}
-      <div className="w-1/2 flex">
+      <div className="w-1/2 p-32 flex">
         <div className="w-full max-w-[500px] flex flex-col justify-between">
           {/* Title */}
           <h1 className="text-4xl font-normal tracking-tight font-serif">
@@ -99,33 +105,53 @@ export default function Home() {
               pretending.
             </p>
             <p className="text-neutral-500 font-medium mt-8 text-3xl leading-9 tracking-tighter font-sans">
-              Post obviously fake captions until no one can pretend anymore.
-              Destroy Instagram.
+              Post unhinged captions about your most mundane photos. Destroy
+              Instagram.
             </p>
 
-            {loading ? (
-              <div className="mt-12 text-neutral-500 text-sm">
-                Generating caption...
-              </div>
-            ) : (
-              <div className="w-fit mt-12">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                  id="image-upload"
-                />
-                <label
-                  htmlFor="image-upload"
-                  className="block py-5 px-8 bg-white text-black text-center cursor-pointer text-sm font-medium tracking-wider rounded-full transition-opacity hover:opacity-90"
-                >
-                  {caption
-                    ? "UPLOAD SOMETHING ELSE"
-                    : "UPLOAD SOMETHING STUPID"}
-                </label>
-              </div>
-            )}
+            <div className="w-fit mt-12">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                className="hidden"
+                id="image-upload"
+                disabled={loading}
+              />
+              <label
+                htmlFor="image-upload"
+                className={`flex items-center justify-center py-5 px-8 text-center text-sm font-medium tracking-wider rounded-full transition-opacity ${
+                  loading
+                    ? "bg-neutral-700 text-neutral-400 cursor-not-allowed"
+                    : "bg-white text-black cursor-pointer hover:opacity-90"
+                }`}
+              >
+                {loading ? (
+                  <svg
+                    className="animate-spin h-5 w-5 text-neutral-400"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    />
+                  </svg>
+                ) : (
+                  "UPLOAD SOMETHING STUPID"
+                )}
+              </label>
+            </div>
 
             {error && <p className="text-red-500 mt-4 text-sm">{error}</p>}
           </div>
@@ -155,17 +181,17 @@ export default function Home() {
       </div>
 
       {/* Right half - result */}
-      <aside className="w-1/2 bg-black flex items-center justify-center relative overflow-hidden -m-32 ml-0 p-32">
+      <aside className="w-1/2 bg-black flex items-center justify-center relative overflow-hidden p-32">
         {caption && image ? (
-          <div className="w-full max-w-[400px]">
-            <div className="aspect-square w-full overflow-hidden rounded-t-3xl">
+          <div className="w-full max-w-[400px] h-full flex flex-col">
+            <div className="aspect-square w-full overflow-hidden rounded-t-3xl shrink-0">
               <img
                 src={image}
                 alt="Uploaded"
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="p-6 border border-neutral-800 border-t-0 bg-neutral-950 rounded-b-3xl">
+            <div className="p-6 border border-neutral-800 border-t-0 bg-neutral-950 rounded-b-3xl flex-1 min-h-0">
               <p className="text-base leading-7 text-neutral-300 whitespace-pre-wrap">
                 {caption}
               </p>
@@ -173,10 +199,28 @@ export default function Home() {
 
             <button
               onClick={copyToClipboard}
-              className="w-full mt-4 p-4 bg-white text-black text-sm font-medium tracking-wider cursor-pointer hover:opacity-90 rounded-full"
+              className="w-full mt-4 p-4 bg-white text-black text-sm font-medium tracking-wider cursor-pointer hover:opacity-90 rounded-full shrink-0"
             >
               {copied ? "COPIED" : "COPY CAPTION"}
             </button>
+          </div>
+        ) : loading ? (
+          /* Skeleton loading state */
+          <div className="w-full max-w-[400px] h-full flex flex-col animate-pulse">
+            {/* Image skeleton */}
+            <div className="aspect-square w-full rounded-t-3xl shrink-0 bg-neutral-900" />
+            {/* Caption skeleton */}
+            <div className="p-6 border border-neutral-800 border-t-0 bg-neutral-950 rounded-b-3xl flex-1 min-h-0">
+              <div className="space-y-3">
+                <div className="h-4 bg-neutral-800/50 rounded w-full" />
+                <div className="h-4 bg-neutral-800/50 rounded w-full" />
+                <div className="h-4 bg-neutral-800/50 rounded w-3/4" />
+                <div className="h-4 bg-neutral-800/50 rounded w-full" />
+                <div className="h-4 bg-neutral-800/50 rounded w-5/6" />
+              </div>
+            </div>
+            {/* Button skeleton */}
+            <div className="w-full mt-4 p-4 bg-neutral-900 rounded-full h-14 shrink-0" />
           </div>
         ) : (
           <>
@@ -185,14 +229,17 @@ export default function Home() {
               <div
                 className="flex gap-6 items-stretch h-full"
                 style={{
-                  animation: "scroll-left 45s linear infinite",
+                  animation: "scroll-left 55s linear infinite",
+                  animationPlayState: carouselPaused ? "paused" : "running",
                 }}
+                onMouseEnter={() => setCarouselPaused(true)}
+                onMouseLeave={() => setCarouselPaused(false)}
               >
                 {/* Duplicate the items for seamless loop */}
                 {[...examplePairs, ...examplePairs].map((item, index) => (
                   <div
                     key={index}
-                    className="w-[400px] h-full flex-shrink-0 flex flex-col"
+                    className="w-[400px] h-full shrink-0 flex flex-col"
                   >
                     <div className="aspect-square w-full overflow-hidden rounded-t-3xl relative">
                       <Image
@@ -203,7 +250,7 @@ export default function Home() {
                       />
                     </div>
                     <div className="p-6 border border-neutral-800 border-t-0 bg-neutral-950 rounded-b-3xl flex-1">
-                      <p className="text-base leading-7 text-neutral-400">
+                      <p className="text-lg leading-7 text-neutral-400">
                         {item.caption}
                       </p>
                     </div>
@@ -213,10 +260,10 @@ export default function Home() {
             </div>
 
             {/* Left gradient */}
-            <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-black to-transparent z-10 pointer-events-none" />
+            <div className="absolute left-0 top-0 bottom-0 w-48 bg-linear-to-r from-black via-black/50 to-transparent z-10 pointer-events-none" />
 
             {/* Right gradient */}
-            <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-black to-transparent z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-48 bg-linear-to-l from-black via-black/50 to-transparent z-10 pointer-events-none" />
           </>
         )}
       </aside>
