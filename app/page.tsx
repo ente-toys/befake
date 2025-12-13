@@ -223,7 +223,7 @@ export default function Home() {
                 pretending.
               </p>
               <p className="text-neutral-500 font-medium mt-4 sm:mt-6 lg:mt-8 text-xl sm:text-2xl lg:text-3xl leading-7 sm:leading-8 lg:leading-9 tracking-tighter font-sans">
-                Post unhinged captions about your most mundane photos. Destroy
+                Post unhinged captions for your most mundane photos. Destroy
                 Instagram.
               </p>
 
