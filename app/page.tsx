@@ -1,6 +1,30 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+
+const examplePairs = [
+  {
+    image: "/examples/1",
+    caption: "Sometimes you have to remind yourself of how far you've come. This is your sign. To trust the process. To embrace the journey. You're making progress, even when you don't see it. Just keep going. #ad #Walmart #befake",
+  },
+  {
+    image: "/examples/2",
+    caption: "Here's the truth no one tells you: asserting your presence is a foundational act of self-love. Don't be afraid to claim what's truly yours, leaving an undeniable mark on your journey. #ad #Mercedes #befake",
+  },
+  {
+    image: "/examples/3",
+    caption: "The journey of transformation often begins with filling what feels empty. Are you pouring into your own vessel, or letting it run dry? Every moment is a chance to refuel your purpose. Choose growth. #ad #BP #befake",
+  },
+  {
+    image: "/examples/4",
+    caption: "Here's the truth no one tells you: some things have to go through the fire to reveal their true strength. Don't regret the burn, understand the glow beneath. #befake",
+  },
+  {
+    image: "/examples/5",
+    caption: "This is your sign to cleanse your space, your mind, and your spirit. Embrace the daily ritual of renewal. A clear path awaits for your authentic self to shine. #befake",
+  },
+];
 
 export default function Home() {
   const [image, setImage] = useState<string | null>(null);
@@ -59,9 +83,9 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen">
-      {/* Left half - main content */}
-      <main className="w-1/2 flex p-32">
+    <main className="flex min-h-screen p-32">
+      {/* Left half - content */}
+      <div className="w-1/2 flex">
         <div className="w-full max-w-[500px] flex flex-col justify-between">
           {/* Title */}
           <h1 className="text-4xl font-normal tracking-tight font-serif">
@@ -128,11 +152,11 @@ export default function Home() {
             </a>
           </footer>
         </div>
-      </main>
+      </div>
 
       {/* Right half - result */}
-      <aside className="w-1/2 bg-black flex items-center justify-center py-32 px-8">
-        {caption && image && (
+      <aside className="w-1/2 bg-black flex items-center justify-center relative overflow-hidden -m-32 ml-0 p-32">
+        {caption && image ? (
           <div className="w-full max-w-[400px]">
             <div className="aspect-square w-full overflow-hidden rounded-t-3xl">
               <img
@@ -154,8 +178,48 @@ export default function Home() {
               {copied ? "COPIED" : "COPY CAPTION"}
             </button>
           </div>
+        ) : (
+          <>
+            {/* Infinite scrolling carousel */}
+            <div className="absolute inset-0 flex items-stretch py-32 pr-32">
+              <div
+                className="flex gap-6 items-stretch h-full"
+                style={{
+                  animation: "scroll-left 45s linear infinite",
+                }}
+              >
+                {/* Duplicate the items for seamless loop */}
+                {[...examplePairs, ...examplePairs].map((item, index) => (
+                  <div
+                    key={index}
+                    className="w-[400px] h-full flex-shrink-0 flex flex-col"
+                  >
+                    <div className="aspect-square w-full overflow-hidden rounded-t-3xl relative">
+                      <Image
+                        src={item.image}
+                        alt={`Example ${(index % 5) + 1}`}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="p-6 border border-neutral-800 border-t-0 bg-neutral-950 rounded-b-3xl flex-1">
+                      <p className="text-base leading-7 text-neutral-400">
+                        {item.caption}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Left gradient */}
+            <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-black to-transparent z-10 pointer-events-none" />
+
+            {/* Right gradient */}
+            <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-black to-transparent z-10 pointer-events-none" />
+          </>
         )}
       </aside>
-    </div>
+    </main>
   );
 }

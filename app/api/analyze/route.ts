@@ -43,7 +43,7 @@ Tone: Completely sincere. You genuinely believe this is profound.
 Rules:
 - Vary your opening: "Sometimes you have to..." / "This is your sign to..." / "Reminder:" / "Here's the truth no one tells you:" / "The universe doesn't make mistakes." / or similar energy
 - Never name products, brands, people, or places directly
-- If there's a visible popular brand, add #ad #BrandName at the end (just one brand)
+- If there's a prominent popular brand, add #ad #BrandName at the end (just one brand)
 - Under 50 words. Single paragraph.
 - End with #befake
 - Output only the caption`;
