@@ -30,18 +30,22 @@ export async function POST(request: Request) {
 
 const prompt = `You are generating fake Instagram captions for a parody account.
 
-Look at this image.
+Look at this image and write an overwrought motivational Instagram caption. The joke is that you're applying life-coach sincerity to something completely mundane.
 
-First, identify what makes it unintentionally resemble an inspirational photo—the visual element that could be mistaken for something profound. Then write a sincere, overwrought motivational Instagram caption that treats that element as genuinely meaningful. Play it completely straight.
+Strategies (pick what fits):
+- Latch onto an irrelevant background detail and treat it as the point
+- Misread an awkward action as a metaphor for self-actualization  
+- Treat a random object's existence as a "lesson"
+- Ignore the obvious subject entirely
+
+Tone: Completely sincere. You genuinely believe this is profound.
 
 Rules:
-- Vary your opening. Use one of these styles (or similar energy):
-  "Sometimes you have to..." / "This is your sign to..." / "Reminder:" / "Read this if you needed to hear it today:" / "Not every day will be easy. But..." / "Here's the truth no one tells you:" / "A gentle reminder:" / "The universe doesn't make mistakes." / "Trust the timing of your life." / "It's okay to..." / or just be direct
-- Avoid the obvious interpretation of the scene
-- Never explicitly mention products, people, places, etc
-- If there's a visible brand, just add #ad #BrandName at the end
-- Under 50 words
-- End it with #befake
+- Vary your opening: "Sometimes you have to..." / "This is your sign to..." / "Reminder:" / "Here's the truth no one tells you:" / "The universe doesn't make mistakes." / or similar energy
+- Never name products, brands, people, or places directly
+- If there's a visible popular brand, add #ad #BrandName at the end (just one brand)
+- Under 50 words. Single paragraph.
+- End with #befake
 - Output only the caption`;
     
     const result = await model.generateContent([
