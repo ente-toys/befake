@@ -98,7 +98,7 @@ export default function Home() {
   };
 
   const showResult = caption && image;
-  const showMobileDialog = loading || showResult;
+  const showMobileDialog = loading || showResult || error;
 
   return (
     <>
@@ -109,7 +109,7 @@ export default function Home() {
             {/* Close button */}
             <button
               onClick={closeResult}
-              className="absolute top-4 right-4 z-10 p-2 text-neutral-400 hover:text-white transition-colors"
+              className="absolute top-4 right-4 z-10 p-2 text-white bg-black/50 rounded-full hover:bg-black/70 transition-colors"
               aria-label="Close"
             >
               <svg
@@ -130,7 +130,18 @@ export default function Home() {
 
             {/* Content */}
             <div className="flex-1 overflow-auto p-6 flex flex-col items-center justify-center">
-              {loading ? (
+              {error ? (
+                /* Error state */
+                <div className="text-center">
+                  <p className="text-neutral-400 text-sm">Something went wrong</p>
+                  <button
+                    onClick={closeResult}
+                    className="mt-4 px-6 py-3 bg-white text-black text-xs sm:text-sm font-medium tracking-wider cursor-pointer hover:opacity-90 rounded-full"
+                  >
+                    TRY AGAIN
+                  </button>
+                </div>
+              ) : loading ? (
                 /* Loading skeleton */
                 <div className="w-full max-w-80 sm:max-w-100 flex flex-col animate-pulse">
                   <div className="aspect-square w-full rounded-t-2xl sm:rounded-t-3xl shrink-0 bg-neutral-950" />
@@ -252,13 +263,13 @@ export default function Home() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       />
                     </svg>
+                  ) : error ? (
+                    "SOMETHING WENT WRONG - TRY AGAIN"
                   ) : (
                     "UPLOAD SOMETHING STUPID"
                   )}
                 </label>
               </div>
-
-              {error && <p className="text-red-500 mt-4 text-sm">{error}</p>}
             </div>
 
             {/* Footer */}
