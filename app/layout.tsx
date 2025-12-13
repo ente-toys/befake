@@ -13,7 +13,7 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const description = "Everyone knows Instagram captions are fake. They just keep pretending. Post unhinged captions about your most mundane photos. Destroy Instagram.";
+const description = "Everyone knows Instagram captions are fake. They just keep pretending. Post unhinged captions for your most mundane photos. Destroy Instagram.";
 
 export const metadata: Metadata = {
   title: "BeFake",
