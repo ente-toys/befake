@@ -28,28 +28,22 @@ export async function POST(request: Request) {
     const mimeType = matches[1];
     const base64Data = matches[2];
 
-    const prompt = `You are a parody Instagram caption generator. Look at this image and generate an absurdly over-the-top, cringe-worthy Instagram caption that sounds completely fake but is written totally straight-faced.
+const prompt = `You are generating fake Instagram captions for a parody account.
 
-Pick ONE of these caption styles at random and commit fully:
-- Hustle/grind culture ("Rise and grind. While you were sleeping, I was...")
-- Toxic positivity ("Choose joy. Every single day is a gift...")
-- Fake deep/philosophical ("Sometimes you have to lose yourself to find yourself...")
-- Couple goals cringe ("He's not just my boyfriend, he's my best friend, my soulmate, my rock...")
-- Wanderlust/travel ("Not all who wander are lost. Some of us are just...")
-- Self-care guru ("Protecting my peace. Setting boundaries. Glowing up...")
-- Humble brag ("So grateful. Never thought a kid from [place] would...")
-- Fitness motivation ("Pain is temporary. Glory is forever...")
-- Boss babe/entrepreneur ("Building my empire one day at a time...")
+Look at this image.
+
+First, identify what makes it unintentionally resemble an inspirational photo—the visual element that could be mistaken for something profound. Then write a sincere, overwrought motivational Instagram caption that treats that element as genuinely meaningful. Play it completely straight.
 
 Rules:
-- Write it completely straight, no winking at the camera
-- Make it obviously fake but written as if the person posting genuinely believes it
-- Include relevant emojis scattered throughout
-- Add 5-15 hashtags at the end
-- The more mundane the image, the more dramatic the caption should be
-- Keep it under 200 words
-- Just output the caption, nothing else`;
-
+- Vary your opening. Use one of these styles (or similar energy):
+  "Sometimes you have to..." / "This is your sign to..." / "Reminder:" / "Read this if you needed to hear it today:" / "Not every day will be easy. But..." / "Here's the truth no one tells you:" / "A gentle reminder:" / "The universe doesn't make mistakes." / "Trust the timing of your life." / "It's okay to..." / or just be direct
+- Avoid the obvious interpretation of the scene
+- Never explicitly mention products, people, places, etc
+- If there's a visible brand, just add #ad #BrandName at the end
+- Under 50 words
+- End it with #befake
+- Output only the caption`;
+    
     const result = await model.generateContent([
       {
         inlineData: {
@@ -64,10 +58,20 @@ Rules:
     const text = response.text();
 
     return Response.json({ result: text });
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Error analyzing image:", error);
+
+    const err = error as { status?: number; message?: string };
+
+    if (err.status === 429) {
+      return Response.json(
+        { error: "Too many requests. Wait a minute and try again." },
+        { status: 429 }
+      );
+    }
+
     return Response.json(
-      { error: "Failed to analyze image" },
+      { error: "Failed to generate caption. Try again." },
       { status: 500 }
     );
   }
