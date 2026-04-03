@@ -36,3 +36,17 @@ body {
   background: #d999b3;
   color: #fff7fb;
 }
+
+@keyframes almost-there-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.almost-there-fade {
+  animation: almost-there-fade 320ms ease-out forwards;
+}

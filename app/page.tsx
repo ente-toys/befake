@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 
 type Verdict = "Too real" | "Fake enough" | "Peak fake";
 
@@ -384,6 +384,18 @@ function ResultScreen({
 }
 
 function LoadingScreen({ imageSrc }: { imageSrc: string | null }) {
+  const [showAlmostThere, setShowAlmostThere] = useState(false);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setShowAlmostThere(true);
+    }, 5000);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, []);
+
   return (
     <div className="relative z-10 flex h-full flex-col items-center justify-between pb-2">
       <div className="mx-auto h-32 w-32 overflow-hidden rounded-full border border-white/60 bg-white/25 sm:h-36 sm:w-36">
@@ -397,6 +409,13 @@ function LoadingScreen({ imageSrc }: { imageSrc: string | null }) {
           className="pointer-events-none absolute left-1/2 top-0 h-[21.5rem] w-full -translate-x-1/2 animate-pulse rounded-[2rem] bg-white/28 sm:h-[22.5rem] sm:w-[16rem]"
           style={{ animationDuration: "1.15s" }}
         />
+        {showAlmostThere ? (
+          <div className="pointer-events-none absolute left-1/2 top-0 flex h-[21.5rem] w-full -translate-x-1/2 items-center justify-center sm:h-[22.5rem] sm:w-[16rem]">
+            <p className="almost-there-fade text-[1.05rem] font-medium tracking-[0.02em] text-[#775f6f]/35 sm:text-[1.1rem]">
+              almost there...
+            </p>
+          </div>
+        ) : null}
 
         <div className="flex items-end justify-center leading-none opacity-0">
           <span className="font-light text-[4.9rem] sm:text-[5.4rem]">4.4</span>
