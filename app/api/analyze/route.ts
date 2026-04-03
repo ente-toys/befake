@@ -1,5 +1,32 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
+function getVerdict(score: number) {
+  if (score < 3.5) {
+    return "Not fake enough.";
+  }
+
+  if (score > 4.3) {
+    return "Completely fake.";
+  }
+
+  return "Fake enough.";
+}
+
+function normalizeScore(raw: string) {
+  const match = raw.match(/-?\d+(?:\.\d+)?/);
+  if (!match) {
+    return null;
+  }
+
+  const parsed = Number.parseFloat(match[0]);
+  if (Number.isNaN(parsed)) {
+    return null;
+  }
+
+  const bounded = Math.min(4.7, Math.max(1.5, parsed));
+  return bounded.toFixed(2);
+}
+
 export async function POST(request: Request) {
   try {
     const { image } = await request.json();
@@ -28,26 +55,29 @@ export async function POST(request: Request) {
     const mimeType = matches[1];
     const base64Data = matches[2];
 
-const prompt = `You are generating fake Instagram captions for a parody account.
+    const prompt = `You are an image evaluation system for a satirical website called BeFake.
 
-Look at this image and write an overwrought motivational Instagram caption. The joke is that you're applying life-coach sincerity to something completely mundane.
+Your task is to rate how strongly this image projects a curated, socially performative online identity.
 
-Strategies (pick what fits):
-- Latch onto an irrelevant background detail and treat it as the point
-- Misread an awkward action as a metaphor for self-actualization  
-- Treat a random object's existence as a "lesson"
-- Ignore the obvious subject entirely
+Judge only the styling and presentation shown in the image. Do not infer the person's real worth, morality, personality, or hidden character.
 
-Tone: Completely sincere. You genuinely believe this is profound.
+This is not about objective beauty or technical image quality. It is about perceived social media presentation quality.
 
 Rules:
-- Vary your opening: "Sometimes you have to..." / "This is your sign to..." / "Reminder:" / "Here's the truth no one tells you:" / "The universe doesn't make mistakes." / or similar energy
-- Never name products, brands, people, or places directly
-- If there's a prominent popular brand, add #ad #BrandName at the end (just one brand)
-- Under 50 words. Single paragraph.
-- End with #befake
-- Output only the caption`;
-    
+- Score must be between 1.50 and 4.70
+- Use exactly two decimal places
+- Be strict, consistent, emotionally neutral, and impersonal
+- Avoid extreme scores unless strongly warranted
+- Return just the rating number
+
+Consider subtle cues such as:
+- effortlessness vs visible effort
+- composition and framing
+- lighting and mood
+- aesthetic coherence
+- perceived lifestyle signaling
+- authenticity vs performance`;
+
     const result = await model.generateContent([
       {
         inlineData: {
@@ -59,9 +89,21 @@ Rules:
     ]);
 
     const response = result.response;
-    const text = response.text();
+    const normalizedScore = normalizeScore(response.text());
 
-    return Response.json({ result: text });
+    if (!normalizedScore) {
+      return Response.json(
+        { error: "Failed to score image. Try again." },
+        { status: 500 }
+      );
+    }
+
+    const scoreValue = Number.parseFloat(normalizedScore);
+
+    return Response.json({
+      score: normalizedScore,
+      verdict: getVerdict(scoreValue),
+    });
   } catch (error: unknown) {
     console.error("Error analyzing image:", error);
 
@@ -75,7 +117,7 @@ Rules:
     }
 
     return Response.json(
-      { error: "Failed to generate caption. Try again." },
+      { error: "Failed to score image. Try again." },
       { status: 500 }
     );
   }

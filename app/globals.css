@@ -5,26 +5,34 @@
   --font-sans: var(--font-inter), sans-serif;
 }
 
+:root {
+  --page-bg: #ebbfbc;
+  --surface: rgba(255, 246, 242, 0.9);
+  --surface-strong: rgba(249, 228, 221, 0.96);
+  --ink: #5a4557;
+  --muted: #796473;
+  --line: rgba(112, 86, 104, 0.2);
+  --accent: #a6667c;
+  --accent-strong: #884f63;
+}
+
 html {
-  background: #000;
+  height: 100dvh;
+  background: var(--page-bg);
+  color-scheme: light;
+  overflow: hidden;
 }
 
 body {
-  background: #000;
-  color: #ededed;
+  height: 100dvh;
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  overflow: hidden;
 }
 
 ::selection {
-  background: #333;
-  color: #fff;
-}
-
-@keyframes scroll-left {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  background: #d999b3;
+  color: #fff7fb;
 }

@@ -13,11 +13,13 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const description = "Everyone knows Instagram captions are fake. They just keep pretending. Post unhinged captions for your most mundane photos. Destroy Instagram.";
+const description =
+  "Upload a photo and get a satirical fake score out of 5.00 based on how curated, performative, and socially optimized it feels.";
 
 export const metadata: Metadata = {
   title: "BeFake",
   description,
+  metadataBase: new URL("https://befa.ke"),
   icons: {
     icon: "/icon.png",
   },
@@ -41,8 +43,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${instrumentSerif.variable} ${inter.variable}`} style={{ background: "#000" }}>
-      <body style={{ background: "#000" }}>{children}</body>
+    <html lang="en" className={`${instrumentSerif.variable} ${inter.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
