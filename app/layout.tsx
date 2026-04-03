@@ -13,7 +13,7 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const title = "BeFake | Find out if you're fake enough for insta.";
+const title = "BeFake";
 const description = "Upload your best photo and find out if you're fake enough for insta.";
 
 export const metadata: Metadata = {
