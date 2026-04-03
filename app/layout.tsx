@@ -13,25 +13,27 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const description =
-  "Upload a photo and get a satirical fake score out of 5.0 based on how curated, performative, and socially optimized it feels.";
+const title = "BeFake | Find out if you're fake enough for insta.";
+const description = "Upload your best photo and find out if you're fake enough for insta.";
 
 export const metadata: Metadata = {
-  title: "BeFake",
+  title,
   description,
   metadataBase: new URL("https://befa.ke"),
   icons: {
-    icon: "/icon.png",
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
   },
   openGraph: {
-    title: "BeFake",
+    title,
     description,
     images: ["/meta.png"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "BeFake",
+    title,
     description,
     images: ["/meta.png"],
   },

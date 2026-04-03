@@ -252,7 +252,7 @@ function HomeScreen({
 }) {
   return (
     <div className="relative z-10 flex h-full flex-col justify-between">
-      <div className="mx-auto max-w-[13rem] shrink-0 pt-2 sm:pt-3">
+      <div className="mx-auto shrink-0 pt-2 sm:pt-3">
         <h1
           className="font-serif text-[3.85rem] leading-none tracking-[0em] text-[#5a3564] sm:text-[4.15rem]"
           style={{
@@ -262,10 +262,10 @@ function HomeScreen({
           BeFake
         </h1>
         <p
-          className="mt-7 text-[1.2rem] leading-[1.45] font-medium sm:text-[1.3rem] sm:leading-[1.45]"
+          className="mx-auto mt-7 max-w-[13rem] text-[1.2rem] leading-[1.45] font-medium sm:max-w-[17rem] sm:text-[1.3rem] sm:leading-[1.45]"
           style={{ color: "rgba(104, 82, 108, 0.62)" }}
         >
-          Lorem ipsum dolor sit amet consectetur adipiscing elit.
+          Find out if you&apos;re fake enough for insta.
         </p>
       </div>
 
