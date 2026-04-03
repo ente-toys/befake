@@ -455,27 +455,15 @@ function LoadingScreen({ imageSrc }: { imageSrc: string | null }) {
   );
 }
 
-function ErrorScreen({
-  message,
-  onReset,
-}: {
-  message: string;
-  onReset: () => void;
-}) {
+function ErrorScreen({ onReset }: { onReset: () => void }) {
   return (
     <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
-      <p className="text-[11px] uppercase tracking-[0.28em] text-[#866e7d]">
-        BeFake Error
-      </p>
-      <h2 className="mt-5 font-serif text-[2.1rem] leading-none text-[#5b4658]">
-        No verdict.
+      <h2 className="font-serif text-[2.1rem] leading-none text-[#5b4658]">
+        Something went wrong.
       </h2>
-      <p className="mt-4 max-w-[12rem] text-sm leading-6 text-[#7c6676]">
-        {message}
-      </p>
       <button
         onClick={onReset}
-        className="mt-8 rounded-full border border-[#bb8090] bg-[#fff2f3] px-5 py-3 text-[11px] font-medium tracking-[0.26em] text-[#624d5f] shadow-[0_14px_36px_rgba(92,45,64,0.16)] transition-colors hover:bg-white"
+        className="mt-8 rounded-full bg-[#fff2f3] px-5 py-3 text-[11px] font-medium tracking-[0.26em] text-[#624d5f] transition-colors hover:bg-white"
       >
         TRY AGAIN
       </button>
@@ -609,7 +597,7 @@ export default function Home() {
           ) : loading ? (
             <LoadingScreen imageSrc={previewImage} />
           ) : error ? (
-            <ErrorScreen message={error} onReset={reset} />
+            <ErrorScreen onReset={reset} />
           ) : result ? (
             <ResultScreen result={result} onReset={reset} />
           ) : null}
