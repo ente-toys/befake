@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ChangeEvent } from "react";
+import { formatVerdictLabel, shareOrDownloadResultCard } from "@/app/_lib/result-share";
 
 type Verdict = "Too real" | "Fake enough" | "Peak fake";
 
@@ -273,36 +274,26 @@ function ResultScreen({
   result: AnalysisResult;
   onReset: () => void;
 }) {
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
   const useSerifVerdict = result.verdict !== "Too real";
-  const displayVerdict =
-    result.verdict === "Fake enough"
-      ? "fake enough"
-      : result.verdict === "Too real"
-        ? "too real"
-        : result.verdict;
+  const displayVerdict = formatVerdictLabel(result.verdict);
 
   const handleShare = async () => {
-    const text = `I got ${result.score}/5 on BeFake.`;
-    const url = window.location.href;
+    if (sharing) {
+      return;
+    }
+
+    setSharing(true);
+    setShareError(null);
 
     try {
-      if (navigator.share) {
-        await navigator.share({
-          title: "BeFake",
-          text,
-          url,
-        });
-        return;
-      }
-
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(`${text} ${url}`);
-      }
+      await shareOrDownloadResultCard(result);
     } catch (error) {
-      const err = error as { name?: string };
-      if (err.name !== "AbortError") {
-        console.error("Failed to share result:", error);
-      }
+      console.error("Failed to share result:", error);
+      setShareError("Couldn’t create the share card.");
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -362,7 +353,8 @@ function ResultScreen({
           <button
             type="button"
             onClick={handleShare}
-            className={`${primaryButtonClassName} cursor-pointer bg-[#e85fd0] text-white hover:bg-[#de52c5] sm:min-w-[16rem]`}
+            disabled={sharing}
+            className={`${primaryButtonClassName} cursor-pointer bg-[#e85fd0] text-white hover:bg-[#de52c5] disabled:opacity-100 sm:min-w-[16rem]`}
             style={primaryButtonStyle}
           >
             <span className="flex items-center gap-2">
@@ -371,6 +363,11 @@ function ResultScreen({
             </span>
           </button>
         </div>
+        {shareError ? (
+          <p className="text-center text-[11px] tracking-[0.08em] text-[#7d5b70]">
+            {shareError}
+          </p>
+        ) : null}
         <button
           type="button"
           onClick={onReset}
