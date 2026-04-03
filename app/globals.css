@@ -17,19 +17,21 @@
 }
 
 html {
-  height: 100dvh;
+  min-height: 100dvh;
   background: var(--page-bg);
   color-scheme: light;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {
-  height: 100dvh;
+  min-height: 100dvh;
   margin: 0;
   background: transparent;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 ::selection {
