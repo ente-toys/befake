@@ -1,15 +1,19 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 function getVerdict(score: number) {
-  if (score < 3.5) {
-    return "Too real";
+  if (score < 2.3) {
+    return "painfully real";
   }
 
-  if (score > 4.3) {
-    return "Peak fake";
+  if (score < 3.8) {
+    return "too real";
   }
 
-  return "Fake enough";
+  if (score < 4.4) {
+    return "fake enough";
+  }
+
+  return "peak fakeness";
 }
 
 function normalizeScore(raw: string) {
@@ -23,7 +27,7 @@ function normalizeScore(raw: string) {
     return null;
   }
 
-  const bounded = Math.min(4.7, Math.max(1.5, parsed));
+  const bounded = Math.min(4.8, Math.max(0.8, parsed));
   return bounded.toFixed(1);
 }
 
@@ -64,10 +68,16 @@ Judge only the styling and presentation shown in the image. Do not infer the per
 This is not about objective beauty or technical image quality. It is about perceived social media presentation quality.
 
 Rules:
-- Score must be between 1.5 and 4.7
+- Score must be between 0.8 and 4.8
 - Use exactly one decimal place
 - Be strict, consistent, emotionally neutral, and impersonal
-- Avoid extreme scores unless strongly warranted
+- Use the full scoring range when justified. Do not cluster scores too tightly around the middle.
+- Reserve 0.8 to 2.2 for rare edge cases only: unusually raw, awkward, accidental, badly framed, low-effort, anti-aesthetic, or actively unflattering photos
+- Use 2.3 to 3.7 for the default real-photo range: casual, everyday, sincere, lightly curated, modestly flattering, or low-performance photos that still look intentionally postable
+- If the image is performative but not extreme, score it from 3.8 to 4.3
+- If the image is highly performative, heavily curated, or strongly signaling, score it from 4.4 to 4.8
+- These score bands map to verdicts as follows: 0.8 to 2.2 is "painfully real", 2.3 to 3.7 is "too real", 3.8 to 4.3 is "fake enough", and 4.4 to 4.8 is "peak fakeness"
+- If unsure between 0.8 to 2.2 and 2.3 to 3.7, choose 2.3 to 3.7
 - Return just the rating number
 
 Consider subtle cues such as:
