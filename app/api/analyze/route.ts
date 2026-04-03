@@ -2,14 +2,14 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 function getVerdict(score: number) {
   if (score < 3.5) {
-    return "Not fake enough.";
+    return "Too real";
   }
 
   if (score > 4.3) {
-    return "Completely fake.";
+    return "Peak fake";
   }
 
-  return "Fake enough.";
+  return "Fake enough";
 }
 
 function normalizeScore(raw: string) {
@@ -24,7 +24,7 @@ function normalizeScore(raw: string) {
   }
 
   const bounded = Math.min(4.7, Math.max(1.5, parsed));
-  return bounded.toFixed(2);
+  return bounded.toFixed(1);
 }
 
 export async function POST(request: Request) {
@@ -64,8 +64,8 @@ Judge only the styling and presentation shown in the image. Do not infer the per
 This is not about objective beauty or technical image quality. It is about perceived social media presentation quality.
 
 Rules:
-- Score must be between 1.50 and 4.70
-- Use exactly two decimal places
+- Score must be between 1.5 and 4.7
+- Use exactly one decimal place
 - Be strict, consistent, emotionally neutral, and impersonal
 - Avoid extreme scores unless strongly warranted
 - Return just the rating number

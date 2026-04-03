@@ -14,7 +14,7 @@ const inter = Inter({
 });
 
 const description =
-  "Upload a photo and get a satirical fake score out of 5.00 based on how curated, performative, and socially optimized it feels.";
+  "Upload a photo and get a satirical fake score out of 5.0 based on how curated, performative, and socially optimized it feels.";
 
 export const metadata: Metadata = {
   title: "BeFake",

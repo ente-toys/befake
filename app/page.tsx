@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState, type ChangeEvent } from "react";
 
-type Verdict = "Not fake enough." | "Fake enough." | "Completely fake.";
+type Verdict = "Too real" | "Fake enough" | "Peak fake";
 
 type AnalysisResult = {
+  imageSrc: string;
   score: string;
   verdict: Verdict;
 };
@@ -50,41 +51,94 @@ function EnteMark() {
   );
 }
 
-function scoreParts(score: string) {
-  const [whole = "0", fraction = "00"] = score.split(".");
-  return { whole, fraction };
-}
-
-function verdictLines(verdict: Verdict) {
-  if (verdict === "Not fake enough.") {
-    return ["NOT", "FAKE", "ENOUGH."];
-  }
-
-  if (verdict === "Completely fake.") {
-    return ["COMPLETELY", "FAKE."];
-  }
-
-  return ["FAKE", "ENOUGH."];
-}
-
 function StripeRule() {
   return (
+    <div className="flex w-full items-center justify-between gap-1.5 overflow-hidden px-1">
+      {Array.from({ length: 13 }).map((_, index) => (
+        <span
+          key={index}
+          className="h-[7px] flex-1 bg-[#5c4860]"
+          style={{ transform: "skewX(28deg) scaleX(0.94)" }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SideStripeRule({ flip = false }: { flip?: boolean }) {
+  return (
     <div
-      className="h-[10px] w-full rounded-full"
-      style={{
-        backgroundImage:
-          "repeating-linear-gradient(90deg, rgba(92,71,88,0.92) 0 6px, transparent 6px 10px)",
-      }}
-    />
+      className={`flex w-[3.5rem] shrink-0 items-center justify-between gap-1 overflow-hidden sm:w-[3.9rem] ${
+        flip ? "-scale-x-100" : ""
+      }`}
+    >
+      {Array.from({ length: 5 }).map((_, index) => (
+        <span
+          key={index}
+          className="h-[7px] flex-1 bg-[#5c4860]"
+          style={{ transform: "skewX(28deg) scaleX(0.94)" }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function CurvedRule({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 72 12"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`h-3 w-[3.5rem] shrink-0 text-[#8d7382]/65 sm:w-[3.9rem] ${
+        flip ? "-scale-x-100" : ""
+      }`}
+    >
+      <path
+        d="M1 6C5 2 9 2 13 6S21 10 25 6S33 2 37 6S45 10 49 6S57 2 61 6S69 10 71 6"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="shrink-0"
+    >
+      <path
+        d="M15.5 7.5L8.5 11.5M15.5 16.5L8.5 12.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="18" cy="6" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="6" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="18" cy="18" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
   );
 }
 
 function DeviceShell({
   children,
   fullHeight = false,
+  flushTop = false,
+  fillAvailable = false,
 }: {
   children: React.ReactNode;
   fullHeight?: boolean;
+  flushTop?: boolean;
+  fillAvailable?: boolean;
 }) {
   if (fullHeight) {
     return (
@@ -94,12 +148,33 @@ function DeviceShell({
     );
   }
 
+  if (fillAvailable) {
+    return (
+      <div
+        className={`relative mx-auto flex min-h-0 w-full max-w-[20rem] flex-1 flex-col px-5 pb-0 text-center sm:max-w-[21rem] sm:px-8 sm:pb-0 ${
+          flushTop ? "pt-0 sm:pt-0" : "pt-8 sm:pt-9"
+        }`}
+      >
+        {children}
+      </div>
+    );
+  }
+
   return (
-    <div className="relative mx-auto aspect-[9/16] w-[18.5rem] px-5 py-8 text-center sm:h-[800px] sm:w-[20rem] sm:aspect-auto sm:px-8 sm:py-9">
+    <div
+      className={`relative mx-auto aspect-[9/16] w-[18.5rem] px-5 pb-8 text-center sm:h-[800px] sm:w-[20rem] sm:aspect-auto sm:px-8 sm:pb-9 ${
+        flushTop ? "pt-0 sm:pt-0" : "pt-8 sm:pt-9"
+      }`}
+    >
       {children}
     </div>
   );
 }
+
+const primaryButtonWrapperClassName = "w-full px-1 sm:mx-auto sm:w-fit sm:px-0";
+const primaryButtonClassName =
+  "flex w-full items-center justify-center rounded-full px-7 py-3.5 text-[12px] font-medium tracking-[0.11em] whitespace-nowrap transition-all sm:w-auto sm:px-8 sm:text-[13px] sm:tracking-[0.18em]";
+const primaryButtonStyle = { wordSpacing: "0.12em" } as const;
 
 function UploadButton({
   loading,
@@ -109,7 +184,7 @@ function UploadButton({
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }) {
   return (
-    <div className="w-full px-1 sm:mx-auto sm:w-fit sm:px-0">
+    <div className={primaryButtonWrapperClassName}>
       <input
         type="file"
         accept="image/*"
@@ -120,12 +195,12 @@ function UploadButton({
       />
       <label
         htmlFor="image-upload"
-        className={`flex w-full items-center justify-center rounded-full px-7 py-3.5 text-[12px] font-medium tracking-[0.11em] whitespace-nowrap transition-all sm:w-auto sm:px-8 sm:text-[13px] sm:tracking-[0.18em] ${
+        className={`${primaryButtonClassName} ${
           loading
             ? "cursor-not-allowed bg-[#e56bd2] text-white/85"
             : "cursor-pointer bg-[#e85fd0] text-white hover:bg-[#de52c5]"
         }`}
-        style={{ wordSpacing: "0.12em" }}
+        style={primaryButtonStyle}
       >
         {loading ? (
           <svg
@@ -198,76 +273,168 @@ function ResultScreen({
   result: AnalysisResult;
   onReset: () => void;
 }) {
-  const { whole, fraction } = scoreParts(result.score);
-  const lines = verdictLines(result.verdict);
+  const useSerifVerdict = result.verdict !== "Too real";
+  const displayVerdict =
+    result.verdict === "Fake enough"
+      ? "fake enough"
+      : result.verdict === "Too real"
+        ? "too real"
+        : result.verdict;
+
+  const handleShare = async () => {
+    const text = `I got ${result.score}/5 on BeFake.`;
+    const url = window.location.href;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "BeFake",
+          text,
+          url,
+        });
+        return;
+      }
+
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+      }
+    } catch (error) {
+      const err = error as { name?: string };
+      if (err.name !== "AbortError") {
+        console.error("Failed to share result:", error);
+      }
+    }
+  };
 
   return (
-    <div className="relative z-10 flex h-full flex-col items-center justify-between pt-6 pb-2">
-      <div className="text-center">
-        <p className="text-[11px] uppercase tracking-[0.28em] text-[#866e7d]">
-          BeFake Index
-        </p>
-        <div className="mt-5 flex items-start justify-center text-[#5a4456]">
-          <span className="font-light leading-none text-[4.9rem] sm:text-[5.4rem]">
-            {whole}
-          </span>
-          <span className="ml-1 pt-3 text-[2rem] font-light leading-none">
-            .
-          </span>
-          <div className="ml-1 flex flex-col items-start pt-3">
-            <span className="text-[1.55rem] font-light leading-none">
-              {fraction}
-            </span>
-            <span className="mt-2 text-[10px] uppercase tracking-[0.2em] text-[#826b7a]">
-              out of 5
-            </span>
-          </div>
-        </div>
+    <div className="relative z-10 flex h-full flex-col items-center justify-between pb-2">
+      <div className="mx-auto h-32 w-32 overflow-hidden rounded-full border border-white/60 bg-white/25 shadow-[0_18px_40px_rgba(92,45,64,0.18)] sm:h-36 sm:w-36">
+        <img
+          src={result.imageSrc}
+          alt=""
+          className="h-full w-full object-cover"
+        />
       </div>
 
-      <div className="w-full max-w-[12.5rem] pb-10 text-[#594354]">
-        <StripeRule />
-        <div className="py-3">
-          <div className="space-y-0.5">
-            {lines.map((line) => (
+      <div className="flex flex-col items-center text-center">
+        <div className="flex items-end justify-center leading-none">
+          <span className="font-light text-[4.9rem] text-[#5a3564] sm:text-[5.4rem]">
+            {result.score}
+          </span>
+          <span className="mb-2 ml-1 text-[1.8rem] font-light text-[#9a8692] sm:text-[2rem]">
+            / 5
+          </span>
+        </div>
+
+        <div className="mt-5 w-full max-w-[14rem] text-[#5a3564]">
+          <div className="opacity-0">
+            <StripeRule />
+          </div>
+          {useSerifVerdict ? (
+            <div className="px-2 py-2">
+              <div className="flex items-center justify-center gap-3">
+                <CurvedRule flip />
+                <p className="inline-block font-serif text-[2.45rem] leading-[0.95] tracking-[-0.02em] whitespace-nowrap text-[#5a3564] sm:text-[2.65rem]">
+                  {displayVerdict}
+                </p>
+                <CurvedRule />
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center gap-3 px-2 py-2">
+              <SideStripeRule flip />
               <p
-                key={line}
-                className="text-[1.65rem] leading-[0.88] tracking-[-0.06em]"
+                className="inline-block font-serif text-[2.45rem] leading-[0.95] tracking-[-0.02em] whitespace-nowrap text-[#5a3564] sm:text-[2.65rem]"
               >
-                {line}
+                {displayVerdict}
               </p>
-            ))}
+              <SideStripeRule />
+            </div>
+          )}
+          <div className="opacity-0">
+            <StripeRule />
           </div>
-          <p className="mt-2 text-[9px] uppercase tracking-[0.22em] text-[#826b7a]">
-            RATING VERDICT
-          </p>
         </div>
-        <StripeRule />
       </div>
 
-      <button
-        onClick={onReset}
-        className="rounded-full border border-[#bb8090] bg-[#fff2f3] px-5 py-3 text-[11px] font-medium tracking-[0.26em] text-[#624d5f] shadow-[0_14px_36px_rgba(92,45,64,0.16)] transition-colors hover:bg-white"
-      >
-        TRY ANOTHER PHOTO
-      </button>
+      <div className="flex w-full flex-col items-center gap-5">
+        <div className={primaryButtonWrapperClassName}>
+          <button
+            type="button"
+            onClick={handleShare}
+            className={`${primaryButtonClassName} cursor-pointer bg-[#e85fd0] text-white hover:bg-[#de52c5] sm:min-w-[16rem]`}
+            style={primaryButtonStyle}
+          >
+            <span className="flex items-center gap-2">
+              <ShareIcon />
+              <span>SHARE</span>
+            </span>
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={onReset}
+          className="cursor-pointer bg-transparent text-[11px] font-medium tracking-[0.18em] text-[#6d5667] underline decoration-[0.08em] underline-offset-4 transition-colors hover:text-[#4f3f4e]"
+        >
+          TRY ANOTHER PHOTO
+        </button>
+      </div>
     </div>
   );
 }
 
-function LoadingScreen() {
+function LoadingScreen({ imageSrc }: { imageSrc: string | null }) {
   return (
-    <div className="relative z-10 flex h-full animate-pulse flex-col items-center justify-between pt-6 pb-2">
-      <div className="text-center">
-        <div className="mx-auto h-3 w-24 rounded-full bg-white/35" />
-        <div className="mx-auto mt-6 h-20 w-40 rounded-[2rem] bg-white/30" />
+    <div className="relative z-10 flex h-full flex-col items-center justify-between pb-2">
+      <div className="mx-auto h-32 w-32 overflow-hidden rounded-full border border-white/60 bg-white/25 sm:h-36 sm:w-36">
+        {imageSrc ? (
+          <img src={imageSrc} alt="" className="h-full w-full object-cover" />
+        ) : null}
       </div>
-      <div className="w-full max-w-[12.5rem] pb-10">
-        <div className="h-[10px] rounded-full bg-white/28" />
-        <div className="mt-4 h-24 rounded-[1.5rem] bg-white/26" />
-        <div className="mt-4 h-[10px] rounded-full bg-white/28" />
+
+      <div className="relative flex w-full flex-col items-center px-1 text-center sm:px-0">
+        <div
+          className="pointer-events-none absolute left-1/2 top-0 h-[21.5rem] w-full -translate-x-1/2 animate-pulse rounded-[2rem] bg-white/28 sm:h-[22.5rem] sm:w-[16rem]"
+          style={{ animationDuration: "1.15s" }}
+        />
+
+        <div className="flex items-end justify-center leading-none opacity-0">
+          <span className="font-light text-[4.9rem] sm:text-[5.4rem]">4.4</span>
+          <span className="mb-2 ml-1 text-[1.8rem] font-light sm:text-[2rem]">
+            / 5
+          </span>
+        </div>
+
+        <div className="mt-5 w-full max-w-[14rem] text-[#5a3564] opacity-0">
+          <StripeRule />
+          <div className="flex justify-center px-2 py-2">
+            <p
+              className="inline-block text-center text-[2rem] leading-none font-light tracking-[-0.04em] uppercase whitespace-nowrap sm:text-[2.2rem]"
+              style={{ wordSpacing: "0.18em" }}
+            >
+              PEAK FAKE
+            </p>
+          </div>
+          <StripeRule />
+        </div>
       </div>
-      <div className="h-11 w-44 rounded-full bg-white/30" />
+
+      <div className="flex w-full flex-col items-center gap-4">
+        <div className={primaryButtonWrapperClassName}>
+          <div
+            className={`${primaryButtonClassName} opacity-0 sm:min-w-[16rem]`}
+            style={primaryButtonStyle}
+          >
+            <span className="flex items-center gap-2">
+              <ShareIcon />
+              <span>SHARE</span>
+            </span>
+          </div>
+        </div>
+        <span className="invisible text-[11px] font-medium tracking-[0.18em]">
+          TRY ANOTHER PHOTO
+        </span>
+      </div>
     </div>
   );
 }
@@ -300,7 +467,13 @@ function ErrorScreen({
   );
 }
 
-function SiteFooter({ className = "" }: { className?: string }) {
+function SiteFooter({
+  className = "",
+  showPrivacy = true,
+}: {
+  className?: string;
+  showPrivacy?: boolean;
+}) {
   return (
     <footer
       className={`flex flex-col items-center text-center text-sm text-[#7c6676] ${className}`}
@@ -312,12 +485,14 @@ function SiteFooter({ className = "" }: { className?: string }) {
       >
         <EnteMark />
       </a>
-      <Link
-        href="/privacy"
-        className="mt-16 inline-block text-sm leading-none text-[#7c6676]/75 underline text-underline-offset-4 transition-colors hover:text-[#5b4658]/85"
-      >
-        Privacy
-      </Link>
+      {showPrivacy ? (
+        <Link
+          href="/privacy"
+          className="mt-16 inline-block text-sm leading-none text-[#7c6676]/75 underline text-underline-offset-4 transition-colors hover:text-[#5b4658]/85"
+        >
+          Privacy
+        </Link>
+      ) : null}
     </footer>
   );
 }
@@ -325,6 +500,7 @@ function SiteFooter({ className = "" }: { className?: string }) {
 export default function Home() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleImageChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -335,9 +511,9 @@ export default function Home() {
       return;
     }
 
-    setLoading(true);
     setError(null);
     setResult(null);
+    setPreviewImage(null);
 
     const reader = new FileReader();
     reader.onload = async (event) => {
@@ -347,6 +523,9 @@ export default function Home() {
         setError("Invalid image. Try another photo.");
         return;
       }
+
+      setPreviewImage(imageData);
+      setLoading(true);
 
       try {
         const response = await fetch("/api/analyze", {
@@ -366,6 +545,7 @@ export default function Home() {
         }
 
         setResult({
+          imageSrc: imageData,
           score: data.score,
           verdict: data.verdict,
         });
@@ -381,26 +561,37 @@ export default function Home() {
 
   const reset = () => {
     setLoading(false);
-    setResult(null);
     setError(null);
+    setResult(null);
+    setPreviewImage(null);
   };
 
   const showHome = !loading && !error && !result;
+  const showResult = Boolean(result);
+  const showResultLayout = loading || showResult;
 
   return (
     <main className="relative box-border h-[100dvh] overflow-hidden bg-[color:var(--page-bg)] px-6 py-[72px] sm:px-10">
       <MeshGradientBackground />
 
       <div
-        className={`relative z-10 flex h-full flex-col items-center ${
-          showHome ? "justify-start sm:justify-center" : "justify-center"
+        className={`relative z-10 flex h-full w-full flex-col items-center ${
+          showHome
+            ? "justify-start sm:justify-center"
+            : showResultLayout
+              ? ""
+              : "justify-center"
         }`}
       >
-        <DeviceShell fullHeight={showHome}>
+        <DeviceShell
+          fullHeight={showHome}
+          flushTop={showResultLayout}
+          fillAvailable={showResultLayout}
+        >
           {showHome ? (
             <HomeScreen loading={loading} onChange={handleImageChange} />
           ) : loading ? (
-            <LoadingScreen />
+            <LoadingScreen imageSrc={previewImage} />
           ) : error ? (
             <ErrorScreen message={error} onReset={reset} />
           ) : result ? (
@@ -408,7 +599,12 @@ export default function Home() {
           ) : null}
         </DeviceShell>
 
-        {!showHome && <SiteFooter className="mt-10" />}
+        {!showHome && (
+          <SiteFooter
+            className={showResultLayout ? "pt-20 sm:pt-24" : "mt-10"}
+            showPrivacy={!showResultLayout}
+          />
+        )}
       </div>
     </main>
   );
