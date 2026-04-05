@@ -18,6 +18,108 @@ type AnalysisResult = {
 
 const ENTE_MARK_WIDTH = 66;
 const ENTE_MARK_HEIGHT = 28;
+const MAX_UPLOAD_DIMENSION = 2200;
+const MAX_UPLOAD_BYTES = 550 * 1024;
+const JPEG_MIME_TYPE = "image/jpeg";
+const JPEG_QUALITIES = [0.82, 0.72, 0.62] as const;
+
+function shouldCompressImage(file: File) {
+  return file.type.startsWith("image/") && file.type !== "image/gif" && file.type !== "image/svg+xml";
+}
+
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`Failed to load image: ${src}`));
+    image.src = src;
+  });
+}
+
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality?: number,
+) {
+  return new Promise<Blob | null>((resolve) => {
+    canvas.toBlob(resolve, type, quality);
+  });
+}
+
+function getCompressedFileName(fileName: string) {
+  const sanitizedName = fileName.replace(/\.[^.]+$/, "");
+  return sanitizedName ? `${sanitizedName}.jpg` : "upload.jpg";
+}
+
+function readFileAsDataUrl(file: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Failed to read image."));
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        reject(new Error("Invalid image. Try another photo."));
+        return;
+      }
+
+      resolve(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function prepareUpload(file: File) {
+  const previewUrl = URL.createObjectURL(file);
+
+  if (!shouldCompressImage(file)) {
+    return { previewUrl, uploadFile: file };
+  }
+
+  try {
+    const image = await loadImage(previewUrl);
+    const largestSide = Math.max(image.naturalWidth, image.naturalHeight);
+    const scale = Math.min(1, MAX_UPLOAD_DIMENSION / Math.max(largestSide, 1));
+
+    if (scale === 1 && file.size <= MAX_UPLOAD_BYTES) {
+      return { previewUrl, uploadFile: file };
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+
+    const context = canvas.getContext("2d");
+    if (!context) {
+      return { previewUrl, uploadFile: file };
+    }
+
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    let compressedBlob: Blob | null = null;
+
+    for (const quality of JPEG_QUALITIES) {
+      compressedBlob = await canvasToBlob(canvas, JPEG_MIME_TYPE, quality);
+
+      if (compressedBlob && compressedBlob.size <= MAX_UPLOAD_BYTES) {
+        break;
+      }
+    }
+
+    if (!compressedBlob) {
+      return { previewUrl, uploadFile: file };
+    }
+
+    return {
+      previewUrl,
+      uploadFile: new File([compressedBlob], getCompressedFileName(file.name), {
+        type: JPEG_MIME_TYPE,
+        lastModified: file.lastModified,
+      }),
+    };
+  } catch {
+    return { previewUrl, uploadFile: file };
+  }
+}
 
 function MeshGradientBackground() {
   return (
@@ -399,18 +501,6 @@ function ResultScreen({
 }
 
 function LoadingScreen({ imageSrc }: { imageSrc: string | null }) {
-  const [showAlmostThere, setShowAlmostThere] = useState(false);
-
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      setShowAlmostThere(true);
-    }, 5000);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, []);
-
   return (
     <div className="relative z-10 flex h-full flex-col items-center justify-between pb-2">
       <div className="mx-auto h-32 w-32 overflow-hidden rounded-full border border-white/60 bg-white/25 sm:h-36 sm:w-36">
@@ -424,13 +514,6 @@ function LoadingScreen({ imageSrc }: { imageSrc: string | null }) {
           className="pointer-events-none absolute left-1/2 top-0 h-[21.5rem] w-full -translate-x-1/2 animate-pulse rounded-[2rem] bg-white/28 sm:h-[22.5rem] sm:w-[16rem]"
           style={{ animationDuration: "1.15s" }}
         />
-        {showAlmostThere ? (
-          <div className="pointer-events-none absolute left-1/2 top-0 flex h-[21.5rem] w-full -translate-x-1/2 items-center justify-center sm:h-[22.5rem] sm:w-[16rem]">
-            <p className="almost-there-fade text-[1.05rem] font-medium tracking-[0.02em] text-[#775f6f]/35 sm:text-[1.1rem]">
-              almost there...
-            </p>
-          </div>
-        ) : null}
 
         <div className="flex items-end justify-center leading-none opacity-0">
           <span className="font-light text-[4.9rem] sm:text-[5.4rem]">4.4</span>
@@ -525,6 +608,14 @@ export default function Home() {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (previewImage?.startsWith("blob:")) {
+        URL.revokeObjectURL(previewImage);
+      }
+    };
+  }, [previewImage]);
+
   const handleImageChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -536,49 +627,39 @@ export default function Home() {
     setError(null);
     setResult(null);
     setPreviewImage(null);
+    setLoading(true);
 
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      const imageData = event.target?.result;
-      if (typeof imageData !== "string") {
-        setLoading(false);
-        setError("Invalid image. Try another photo.");
-        return;
+    try {
+      const { previewUrl, uploadFile } = await prepareUpload(file);
+      const imageData = await readFileAsDataUrl(uploadFile);
+      setPreviewImage(previewUrl);
+
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: imageData }),
+      });
+
+      const data = (await response.json()) as {
+        error?: string;
+        score?: string;
+        verdict?: Verdict;
+      };
+
+      if (!response.ok || !data.score || !data.verdict) {
+        throw new Error(data.error || "Failed to score image.");
       }
 
-      setPreviewImage(imageData);
-      setLoading(true);
-
-      try {
-        const response = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: imageData }),
-        });
-
-        const data = (await response.json()) as {
-          error?: string;
-          score?: string;
-          verdict?: Verdict;
-        };
-
-        if (!response.ok || !data.score || !data.verdict) {
-          throw new Error(data.error || "Failed to score image.");
-        }
-
-        setResult({
-          imageSrc: imageData,
-          score: data.score,
-          verdict: data.verdict,
-        });
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    reader.readAsDataURL(file);
+      setResult({
+        imageSrc: previewUrl,
+        score: data.score,
+        verdict: data.verdict,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const reset = () => {
