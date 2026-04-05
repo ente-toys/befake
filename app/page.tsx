@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { formatVerdictLabel, shareOrDownloadResultCard } from "@/app/_lib/result-share";
 
 type Verdict =
@@ -292,23 +292,17 @@ const primaryButtonStyle = { wordSpacing: "0.12em" } as const;
 
 function UploadButton({
   loading,
-  onChange,
+  onSelect,
 }: {
   loading: boolean;
-  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  onSelect: () => void;
 }) {
   return (
     <div className={primaryButtonWrapperClassName}>
-      <input
-        type="file"
-        accept="image/*"
-        onChange={onChange}
-        className="hidden"
-        id="image-upload"
+      <button
+        type="button"
+        onClick={onSelect}
         disabled={loading}
-      />
-      <label
-        htmlFor="image-upload"
         className={`${primaryButtonClassName} ${
           loading
             ? "cursor-not-allowed bg-[#e56bd2] text-white/85"
@@ -340,17 +334,17 @@ function UploadButton({
         ) : (
           "UPLOAD YOUR BEST PHOTO"
         )}
-      </label>
+      </button>
     </div>
   );
 }
 
 function HomeScreen({
   loading,
-  onChange,
+  onSelectPhoto,
 }: {
   loading: boolean;
-  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  onSelectPhoto: () => void;
 }) {
   return (
     <div className="relative z-10 flex h-full flex-col justify-between">
@@ -372,7 +366,7 @@ function HomeScreen({
       </div>
 
       <div className="flex w-full shrink-0 justify-center">
-        <UploadButton loading={loading} onChange={onChange} />
+        <UploadButton loading={loading} onSelect={onSelectPhoto} />
       </div>
 
       <SiteFooter className="shrink-0 pb-2 sm:pb-3" />
@@ -382,10 +376,10 @@ function HomeScreen({
 
 function ResultScreen({
   result,
-  onReset,
+  onTryAnotherPhoto,
 }: {
   result: AnalysisResult;
-  onReset: () => void;
+  onTryAnotherPhoto: () => void;
 }) {
   const [shareError, setShareError] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
@@ -490,7 +484,7 @@ function ResultScreen({
         ) : null}
         <button
           type="button"
-          onClick={onReset}
+          onClick={onTryAnotherPhoto}
           className="cursor-pointer bg-transparent text-[11px] font-medium tracking-[0.18em] text-[#6d5667] underline decoration-[0.08em] underline-offset-4 transition-colors hover:text-[#4f3f4e]"
         >
           TRY ANOTHER PHOTO
@@ -607,6 +601,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     return () => {
@@ -669,6 +664,14 @@ export default function Home() {
     setPreviewImage(null);
   };
 
+  const openImagePicker = () => {
+    if (loading) {
+      return;
+    }
+
+    imageInputRef.current?.click();
+  };
+
   const showHome = !loading && !error && !result;
   const showResult = Boolean(result);
   const showResultLayout = loading || showResult;
@@ -676,6 +679,14 @@ export default function Home() {
   return (
     <main className="relative box-border h-[100dvh] overflow-hidden bg-[color:var(--page-bg)] px-6 py-[72px] sm:px-10">
       <MeshGradientBackground />
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleImageChange}
+        className="hidden"
+        disabled={loading}
+      />
 
       <div
         className={`relative z-10 flex h-full w-full flex-col items-center ${
@@ -692,13 +703,13 @@ export default function Home() {
           fillAvailable={showResultLayout}
         >
           {showHome ? (
-            <HomeScreen loading={loading} onChange={handleImageChange} />
+            <HomeScreen loading={loading} onSelectPhoto={openImagePicker} />
           ) : loading ? (
             <LoadingScreen imageSrc={previewImage} />
           ) : error ? (
             <ErrorScreen onReset={reset} />
           ) : result ? (
-            <ResultScreen result={result} onReset={reset} />
+            <ResultScreen result={result} onTryAnotherPhoto={openImagePicker} />
           ) : null}
         </DeviceShell>
 
