@@ -14,7 +14,7 @@ const inter = Inter({
 });
 
 const title = "BeFake";
-const description = "Upload your best photo and find out if you're fake enough for insta.";
+const description = "Upload a photo and find out if you're fake enough for insta.";
 
 export const metadata: Metadata = {
   title,
