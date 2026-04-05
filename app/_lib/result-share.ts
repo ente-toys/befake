@@ -23,6 +23,15 @@ export function formatVerdictLabel(verdict: string) {
     normalizedVerdict === "peak fakeness" ||
     normalizedVerdict === "too real"
   ) {
+    return `${normalizedVerdict} for insta`;
+  }
+
+  if (
+    normalizedVerdict === "painfully real for insta" ||
+    normalizedVerdict === "fake enough for insta" ||
+    normalizedVerdict === "peak fakeness for insta" ||
+    normalizedVerdict === "too real for insta"
+  ) {
     return normalizedVerdict;
   }
 
@@ -244,6 +253,30 @@ function drawCurvedRule(
   context.restore();
 }
 
+function fillRoundedRect(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) {
+  const clampedRadius = Math.max(0, Math.min(radius, width / 2, height / 2));
+
+  context.beginPath();
+  context.moveTo(x + clampedRadius, y);
+  context.lineTo(x + width - clampedRadius, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + clampedRadius);
+  context.lineTo(x + width, y + height - clampedRadius);
+  context.quadraticCurveTo(x + width, y + height, x + width - clampedRadius, y + height);
+  context.lineTo(x + clampedRadius, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - clampedRadius);
+  context.lineTo(x, y + clampedRadius);
+  context.quadraticCurveTo(x, y, x + clampedRadius, y);
+  context.closePath();
+  context.fill();
+}
+
 function drawEnteMark(
   context: CanvasRenderingContext2D,
   image: HTMLImageElement,
@@ -396,7 +429,7 @@ function getVerdictFontSize(
 
   for (const fontSize of fontSizes) {
     context.font = `400 ${fontSize}px ${serifFamily}`;
-    if (context.measureText(verdict).width <= 430) {
+    if (context.measureText(verdict).width <= 620) {
       return fontSize;
     }
   }
@@ -423,7 +456,7 @@ export async function createResultShareImage(card: ResultShareCardData) {
   ]);
   const verdict = formatVerdictLabel(card.verdict);
   const useCurvedVerdict =
-    verdict !== "painfully real" && verdict !== "too real";
+    verdict !== "painfully real for insta" && verdict !== "too real for insta";
 
   fillMeshBackground(context);
 
@@ -449,21 +482,27 @@ export async function createResultShareImage(card: ResultShareCardData) {
   context.font = `400 52px ${sansFamily}`;
   context.fillText(suffixText, scoreStartX + scoreWidth + suffixGap, scoreY - 6);
 
-  const verdictFontSize = Math.max(getVerdictFontSize(context, verdict, serifFamily) - 8, 58);
-  const forInstaFontSize = verdictFontSize;
-  const inlineGap = 22;
+  const verdictFontSize = getVerdictFontSize(context, verdict, serifFamily);
   const verdictY = 704;
+  const badgePaddingX = 40;
+  const badgePaddingY = 14;
   context.textBaseline = "middle";
   context.fillStyle = "#5a3564";
   context.font = `400 ${verdictFontSize}px ${serifFamily}`;
-  const verdictWidth = context.measureText(verdict).width;
-  context.font = `400 ${forInstaFontSize}px ${serifFamily}`;
-  const forInstaWidth = context.measureText("for insta").width;
-  const combinedWidth = verdictWidth + inlineGap + forInstaWidth;
-  const lineStartX = EXPORT_WIDTH / 2 - combinedWidth / 2;
+  const verdictMetrics = context.measureText(verdict);
+  const verdictWidth = verdictMetrics.width;
+  const verdictHeight = Math.max(
+    verdictMetrics.actualBoundingBoxAscent + verdictMetrics.actualBoundingBoxDescent,
+    verdictFontSize * 0.82,
+  );
+  const badgeWidth = verdictWidth + badgePaddingX * 2;
+  const badgeHeight = verdictHeight + badgePaddingY * 2;
+  const badgeX = EXPORT_WIDTH / 2 - badgeWidth / 2;
+  const badgeY = verdictY - badgeHeight / 2;
+  const badgeRadius = badgeHeight / 2;
   const ornamentGap = 34;
-  const leftRuleAnchorX = lineStartX - ornamentGap;
-  const rightRuleAnchorX = lineStartX + combinedWidth + ornamentGap;
+  const leftRuleAnchorX = badgeX - ornamentGap;
+  const rightRuleAnchorX = badgeX + badgeWidth + ornamentGap;
   if (useCurvedVerdict) {
     drawCurvedRule(context, leftRuleAnchorX, verdictY - 8, true);
     drawCurvedRule(context, rightRuleAnchorX, verdictY - 8);
@@ -471,11 +510,14 @@ export async function createResultShareImage(card: ResultShareCardData) {
     drawSideStripeRule(context, leftRuleAnchorX, verdictY - 6, true);
     drawSideStripeRule(context, rightRuleAnchorX, verdictY - 6);
   }
+
+  context.fillStyle = "#e85fd0";
+  fillRoundedRect(context, badgeX, badgeY, badgeWidth, badgeHeight, badgeRadius);
+
   context.textAlign = "left";
+  context.fillStyle = "#ffffff";
   context.font = `400 ${verdictFontSize}px ${serifFamily}`;
-  context.fillText(verdict, lineStartX, verdictY);
-  context.font = `400 ${forInstaFontSize}px ${serifFamily}`;
-  context.fillText("for insta", lineStartX + verdictWidth + inlineGap, verdictY + 1);
+  context.fillText(verdict, badgeX + badgePaddingX, verdictY);
 
   context.textAlign = "left";
   context.textBaseline = "alphabetic";

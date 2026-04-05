@@ -63,18 +63,18 @@ type GeminiResponse = {
 
 function getVerdict(score: number) {
   if (score < 2.3) {
-    return "painfully real";
+    return "painfully real for insta";
   }
 
   if (score < 3.8) {
-    return "too real";
+    return "too real for insta";
   }
 
   if (score < 4.4) {
-    return "fake enough";
+    return "fake enough for insta";
   }
 
-  return "peak fakeness";
+  return "peak fakeness for insta";
 }
 
 function normalizeScore(raw: string) {

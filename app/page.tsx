@@ -5,10 +5,10 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { formatVerdictLabel, shareOrDownloadResultCard } from "@/app/_lib/result-share";
 
 type Verdict =
-  | "painfully real"
-  | "too real"
-  | "fake enough"
-  | "peak fakeness";
+  | "painfully real for insta"
+  | "too real for insta"
+  | "fake enough for insta"
+  | "peak fakeness for insta";
 
 type AnalysisResult = {
   imageSrc: string;
@@ -384,7 +384,7 @@ function ResultScreen({
   const [shareError, setShareError] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const useCurvedVerdict =
-    result.verdict !== "painfully real" && result.verdict !== "too real";
+    result.verdict !== "painfully real for insta" && result.verdict !== "too real for insta";
   const displayVerdict = formatVerdictLabel(result.verdict);
   const verdictTextClassName =
     displayVerdict.length > 12
@@ -429,7 +429,7 @@ function ResultScreen({
           </span>
         </div>
 
-        <div className="mt-5 w-full max-w-[14rem] text-[#5a3564]">
+        <div className="mt-5 w-full text-[#5a3564]">
           <div className="opacity-0">
             <StripeRule />
           </div>
@@ -516,14 +516,11 @@ function LoadingScreen({ imageSrc }: { imageSrc: string | null }) {
           </span>
         </div>
 
-        <div className="mt-5 w-full max-w-[14rem] text-[#5a3564] opacity-0">
+        <div className="mt-5 w-full text-[#5a3564] opacity-0">
           <StripeRule />
           <div className="flex justify-center px-2 py-2">
-            <p
-              className="inline-block text-center text-[1.8rem] leading-none font-light tracking-[-0.04em] whitespace-nowrap sm:text-[2rem]"
-              style={{ wordSpacing: "0.18em" }}
-            >
-              peak fakeness
+            <p className="inline-block font-serif leading-[0.95] tracking-[-0.02em] whitespace-nowrap text-[2.1rem] sm:text-[2.3rem]">
+              peak fakeness for insta
             </p>
           </div>
           <StripeRule />
@@ -645,10 +642,12 @@ export default function Home() {
         throw new Error(data.error || "Failed to score image.");
       }
 
+      const verdict = data.verdict;
+
       setResult({
         imageSrc: previewUrl,
         score: data.score,
-        verdict: data.verdict,
+        verdict,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
