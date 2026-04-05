@@ -2,7 +2,7 @@
 
 const EXPORT_WIDTH = 1080;
 const EXPORT_HEIGHT = 1080;
-const FILE_NAME = "befake-share-card.png";
+const FILE_NAME = "befake.png";
 const SIDE_STRIPE_RULE_WIDTH = 140;
 const ENTE_MARK_SRC = "/ente.svg";
 const ENTE_MARK_BOX_ASPECT_RATIO = 28 / 66;

@@ -337,8 +337,8 @@ function UploadButton({
         disabled={loading}
         className={`${primaryButtonClassName} ${
           loading
-            ? "cursor-not-allowed bg-[#e56bd2] text-white/85"
-            : "cursor-pointer bg-[#e85fd0] text-white hover:bg-[#de52c5]"
+            ? "cursor-not-allowed bg-[#e56bd2] text-white/85 sm:min-w-[18rem]"
+            : "cursor-pointer bg-[#e85fd0] text-white hover:bg-[#de52c5] sm:min-w-[18rem]"
         }`}
         style={primaryButtonStyle}
       >
@@ -364,7 +364,7 @@ function UploadButton({
             />
           </svg>
         ) : (
-          "UPLOAD YOUR BEST PHOTO"
+          "PICK A PHOTO"
         )}
       </button>
     </div>
