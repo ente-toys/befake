@@ -8,7 +8,7 @@ export default function Privacy() {
           Privacy Policy
         </h1>
         <p className="text-sm text-[color:var(--muted)] mb-12">
-          Last Updated: April 3, 2026
+          Last Updated: April 5, 2026
         </p>
 
         <div className="space-y-8 rounded-xl border border-[color:var(--line)] bg-[color:var(--surface)] p-6 text-sm leading-relaxed shadow-[0_28px_80px_rgba(144,104,124,0.14)] sm:rounded-[1.25rem] sm:p-8">
@@ -20,7 +20,7 @@ export default function Privacy() {
           <section>
             <h2 className="text-[color:var(--ink)] font-medium mb-3">1. What is BeFake?</h2>
             <p>
-              BeFake is a satirical experiment that lets you upload a photo to
+              BeFake is a <strong>satirical experiment</strong> that lets you upload a photo to
               find out if you&apos;re fake enough for insta. It uses generative AI
               to score how curated and performative a photo feels on a
               five-point fake scale. It&apos;s made by{" "}
@@ -36,36 +36,30 @@ export default function Privacy() {
 
           <section>
             <h2 className="text-[color:var(--ink)] font-medium mb-3">
-              2. Information We Collect
+              2. Technical Request Data
             </h2>
-            <p>When you use BeFake, we may collect:</p>
-            <ul className="list-disc list-inside mt-2 space-y-1 text-[color:var(--muted)]">
-              <li>Images you upload so we can generate a score</li>
-              <li>
-                Basic technical request data our infrastructure receives when
-                you use the site, such as IP address, browser information, and
-                timestamps
-              </li>
-            </ul>
+            <p>
+              When you use BeFake, our infrastructure may receive basic
+              technical request data such as your IP address, browser
+              information, and timestamps.
+            </p>
           </section>
 
           <section>
             <h2 className="text-[color:var(--ink)] font-medium mb-3">
-              3. How We Use Your Information
+              3. Uploaded Images
             </h2>
-            <p>We use your information to:</p>
-            <ul className="list-disc list-inside mt-2 space-y-1 text-[color:var(--muted)]">
-              <li>Generate a satirical fake score for your uploaded image</li>
-              <li>Operate, secure, and debug the service</li>
-            </ul>
+            <p>
+              If you choose to upload a photo, we use it only to return a
+              satirical score.
+            </p>
           </section>
 
           <section>
             <h2 className="text-[color:var(--ink)] font-medium mb-3">4. Data Retention</h2>
             <p>
               We do not save uploaded images in BeFake. Images are processed in
-              real-time to generate a score and are not written to our own
-              database or file storage.
+              real time and are not written to our own database or file storage.
             </p>
           </section>
 
@@ -73,9 +67,10 @@ export default function Privacy() {
             <h2 className="text-[color:var(--ink)] font-medium mb-3">5. Third Parties</h2>
             <p>
               We use Cloudflare to host and deliver BeFake, and Google&apos;s
-              Gemini model to analyze uploaded photos and return a score. Your
-              requests and images may be processed by those providers according
-              to their applicable terms and policies, including Google&apos;s{" "}
+              Gemini model to analyze uploaded photos and return a satirical
+              score. Please do not upload sensitive photos. Uploaded images and
+              related request data are processed by those providers under their
+              own terms and policies, including Google&apos;s{" "}
               <a
                 href="https://ai.google.dev/gemini-api/terms"
                 className="text-[color:var(--ink)] underline hover:text-[color:var(--accent-strong)]"
@@ -89,7 +84,7 @@ export default function Privacy() {
           <section>
             <h2 className="text-[color:var(--ink)] font-medium mb-3">6. Cookies and Analytics</h2>
             <p>
-              BeFake does not currently use cookies for tracking or run
+              BeFake does not use cookies for tracking or run
               third-party analytics on the site.
             </p>
           </section>

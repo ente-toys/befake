@@ -21,9 +21,17 @@ const ENTE_MARK_HEIGHT = 28;
 const MAX_UPLOAD_DIMENSION = 2200;
 const MAX_UPLOAD_BYTES = 550 * 1024;
 const JPEG_MIME_TYPE = "image/jpeg";
-const JPEG_QUALITIES = [0.82, 0.72, 0.62] as const;
+const PNG_MIME_TYPE = "image/png";
+const WEBP_MIME_TYPE = "image/webp";
+const JPEG_QUALITIES = [0.92, 0.82, 0.72, 0.62] as const;
+const WEBP_QUALITIES = [0.92, 0.82, 0.72] as const;
 
-function shouldCompressImage(file: File) {
+type OutputStrategy = {
+  mimeType: string;
+  quality?: number;
+};
+
+function shouldReencodeImage(file: File) {
   return file.type.startsWith("image/") && file.type !== "image/gif" && file.type !== "image/svg+xml";
 }
 
@@ -47,9 +55,36 @@ function canvasToBlob(
   });
 }
 
-function getCompressedFileName(fileName: string) {
+function getProcessedFileName(fileName: string, mimeType: string) {
   const sanitizedName = fileName.replace(/\.[^.]+$/, "");
-  return sanitizedName ? `${sanitizedName}.jpg` : "upload.jpg";
+  const extension =
+    mimeType === PNG_MIME_TYPE ? "png" : mimeType === WEBP_MIME_TYPE ? "webp" : "jpg";
+
+  return sanitizedName ? `${sanitizedName}.${extension}` : `upload.${extension}`;
+}
+
+function getOutputStrategies(fileType: string): OutputStrategy[] {
+  if (fileType === PNG_MIME_TYPE || fileType === WEBP_MIME_TYPE) {
+    return [
+      ...WEBP_QUALITIES.map((quality) => ({ mimeType: WEBP_MIME_TYPE, quality })),
+      { mimeType: PNG_MIME_TYPE },
+      ...JPEG_QUALITIES.map((quality) => ({ mimeType: JPEG_MIME_TYPE, quality })),
+    ];
+  }
+
+  return JPEG_QUALITIES.map((quality) => ({
+    mimeType: JPEG_MIME_TYPE,
+    quality,
+  }));
+}
+
+function createUploadFile(file: File, blob: Blob, fallbackMimeType: string) {
+  const mimeType = blob.type || fallbackMimeType;
+
+  return new File([blob], getProcessedFileName(file.name, mimeType), {
+    type: mimeType,
+    lastModified: file.lastModified,
+  });
 }
 
 function readFileAsDataUrl(file: Blob) {
@@ -71,7 +106,7 @@ function readFileAsDataUrl(file: Blob) {
 async function prepareUpload(file: File) {
   const previewUrl = URL.createObjectURL(file);
 
-  if (!shouldCompressImage(file)) {
+  if (!shouldReencodeImage(file)) {
     return { previewUrl, uploadFile: file };
   }
 
@@ -79,10 +114,6 @@ async function prepareUpload(file: File) {
     const image = await loadImage(previewUrl);
     const largestSide = Math.max(image.naturalWidth, image.naturalHeight);
     const scale = Math.min(1, MAX_UPLOAD_DIMENSION / Math.max(largestSide, 1));
-
-    if (scale === 1 && file.size <= MAX_UPLOAD_BYTES) {
-      return { previewUrl, uploadFile: file };
-    }
 
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -95,26 +126,27 @@ async function prepareUpload(file: File) {
 
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
-    let compressedBlob: Blob | null = null;
+    // Re-encode supported raster images locally so EXIF and similar metadata do not leave the browser.
+    let processedBlob: Blob | null = null;
 
-    for (const quality of JPEG_QUALITIES) {
-      compressedBlob = await canvasToBlob(canvas, JPEG_MIME_TYPE, quality);
+    for (const strategy of getOutputStrategies(file.type)) {
+      processedBlob = await canvasToBlob(canvas, strategy.mimeType, strategy.quality);
 
-      if (compressedBlob && compressedBlob.size <= MAX_UPLOAD_BYTES) {
-        break;
+      if (processedBlob && processedBlob.size <= MAX_UPLOAD_BYTES) {
+        return {
+          previewUrl,
+          uploadFile: createUploadFile(file, processedBlob, strategy.mimeType),
+        };
       }
     }
 
-    if (!compressedBlob) {
+    if (!processedBlob) {
       return { previewUrl, uploadFile: file };
     }
 
     return {
       previewUrl,
-      uploadFile: new File([compressedBlob], getCompressedFileName(file.name), {
-        type: JPEG_MIME_TYPE,
-        lastModified: file.lastModified,
-      }),
+      uploadFile: createUploadFile(file, processedBlob, JPEG_MIME_TYPE),
     };
   } catch {
     return { previewUrl, uploadFile: file };
