@@ -4,14 +4,14 @@ export default function Privacy() {
   return (
     <main className="min-h-screen bg-[color:var(--page-bg)] text-[color:var(--ink)] font-sans p-8 sm:p-12 lg:p-16">
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-2xl font-medium tracking-tight text-[color:var(--ink)] mb-2">
-          PRIVACY POLICY
+        <h1 className="text-2xl font-bold tracking-tight text-[color:var(--ink)] mb-2">
+          Privacy Policy
         </h1>
         <p className="text-sm text-[color:var(--muted)] mb-12">
           Last Updated: April 3, 2026
         </p>
 
-        <div className="space-y-8 rounded-[1.25rem] border border-[color:var(--line)] bg-[color:var(--surface)] p-6 text-sm leading-relaxed shadow-[0_28px_80px_rgba(144,104,124,0.14)] sm:p-8">
+        <div className="space-y-8 rounded-xl border border-[color:var(--line)] bg-[color:var(--surface)] p-6 text-sm leading-relaxed shadow-[0_28px_80px_rgba(144,104,124,0.14)] sm:rounded-[1.25rem] sm:p-8">
           <p>
             By using BeFake, you agree to this Privacy Policy. If you do not
             agree, please do not use the service.
