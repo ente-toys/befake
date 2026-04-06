@@ -23,6 +23,12 @@ const MAX_UPLOAD_BYTES = 550 * 1024;
 const JPEG_MIME_TYPE = "image/jpeg";
 const PNG_MIME_TYPE = "image/png";
 const WEBP_MIME_TYPE = "image/webp";
+const HEIC_MIME_TYPES = new Set([
+  "image/heic",
+  "image/heif",
+  "image/heic-sequence",
+  "image/heif-sequence",
+]);
 const JPEG_QUALITIES = [0.92, 0.82, 0.72, 0.62] as const;
 const WEBP_QUALITIES = [0.92, 0.82, 0.72] as const;
 
@@ -32,7 +38,53 @@ type OutputStrategy = {
 };
 
 function shouldReencodeImage(file: File) {
-  return file.type.startsWith("image/") && file.type !== "image/gif" && file.type !== "image/svg+xml";
+  return (
+    (file.type.startsWith("image/") || isHeicLikeFile(file)) &&
+    file.type !== "image/gif" &&
+    file.type !== "image/svg+xml"
+  );
+}
+
+function isHeicLikeFile(file: File) {
+  const fileType = file.type.toLowerCase();
+  const fileName = file.name.toLowerCase();
+
+  return HEIC_MIME_TYPES.has(fileType) || fileName.endsWith(".heic") || fileName.endsWith(".heif");
+}
+
+async function shouldUseHeicFallback(file: File) {
+  let heicTools: typeof import("heic-to") | null = null;
+  let shouldConvert = isHeicLikeFile(file);
+
+  if (!shouldConvert && (!file.type || file.type === "application/octet-stream")) {
+    try {
+      heicTools = await import("heic-to");
+      shouldConvert = await heicTools.isHeic(file);
+    } catch {
+      shouldConvert = false;
+    }
+  }
+
+  if (!shouldConvert) {
+    return false;
+  }
+
+  return true;
+}
+
+async function convertHeicFile(file: File) {
+  try {
+    const heicTools = await import("heic-to");
+
+    const convertedBlob = await heicTools.heicTo({
+      blob: file,
+      type: PNG_MIME_TYPE,
+    });
+
+    return createUploadFile(file, convertedBlob, PNG_MIME_TYPE);
+  } catch {
+    throw new Error("HEIC/HEIF image couldn't be converted. Export as JPG or PNG and try again.");
+  }
 }
 
 function loadImage(src: string) {
@@ -104,14 +156,38 @@ function readFileAsDataUrl(file: Blob) {
 }
 
 async function prepareUpload(file: File) {
-  const previewUrl = URL.createObjectURL(file);
+  let sourceFile = file;
+  let previewUrl = URL.createObjectURL(sourceFile);
 
-  if (!shouldReencodeImage(file)) {
-    return { previewUrl, uploadFile: file };
+  if (!shouldReencodeImage(sourceFile)) {
+    return { previewUrl, uploadFile: sourceFile };
+  }
+
+  let image: HTMLImageElement;
+
+  try {
+    image = await loadImage(previewUrl);
+  } catch {
+    const shouldConvert = await shouldUseHeicFallback(file);
+
+    if (!shouldConvert) {
+      URL.revokeObjectURL(previewUrl);
+      throw new Error("This image couldn't be loaded. Try a JPG, PNG, or WebP image.");
+    }
+
+    URL.revokeObjectURL(previewUrl);
+    sourceFile = await convertHeicFile(file);
+    previewUrl = URL.createObjectURL(sourceFile);
+
+    try {
+      image = await loadImage(previewUrl);
+    } catch {
+      URL.revokeObjectURL(previewUrl);
+      throw new Error("HEIC/HEIF image couldn't be converted. Export as JPG or PNG and try again.");
+    }
   }
 
   try {
-    const image = await loadImage(previewUrl);
     const largestSide = Math.max(image.naturalWidth, image.naturalHeight);
     const scale = Math.min(1, MAX_UPLOAD_DIMENSION / Math.max(largestSide, 1));
 
@@ -121,7 +197,7 @@ async function prepareUpload(file: File) {
 
     const context = canvas.getContext("2d");
     if (!context) {
-      return { previewUrl, uploadFile: file };
+      return { previewUrl, uploadFile: sourceFile };
     }
 
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -129,27 +205,27 @@ async function prepareUpload(file: File) {
     // Re-encode supported raster images locally so EXIF and similar metadata do not leave the browser.
     let processedBlob: Blob | null = null;
 
-    for (const strategy of getOutputStrategies(file.type)) {
+    for (const strategy of getOutputStrategies(sourceFile.type)) {
       processedBlob = await canvasToBlob(canvas, strategy.mimeType, strategy.quality);
 
       if (processedBlob && processedBlob.size <= MAX_UPLOAD_BYTES) {
         return {
           previewUrl,
-          uploadFile: createUploadFile(file, processedBlob, strategy.mimeType),
+          uploadFile: createUploadFile(sourceFile, processedBlob, strategy.mimeType),
         };
       }
     }
 
     if (!processedBlob) {
-      return { previewUrl, uploadFile: file };
+      return { previewUrl, uploadFile: sourceFile };
     }
 
     return {
       previewUrl,
-      uploadFile: createUploadFile(file, processedBlob, JPEG_MIME_TYPE),
+      uploadFile: createUploadFile(sourceFile, processedBlob, JPEG_MIME_TYPE),
     };
   } catch {
-    return { previewUrl, uploadFile: file };
+    return { previewUrl, uploadFile: sourceFile };
   }
 }
 
@@ -579,12 +655,23 @@ function LoadingScreen({ imageSrc }: { imageSrc: string | null }) {
   );
 }
 
-function ErrorScreen({ onReset }: { onReset: () => void }) {
+function ErrorScreen({
+  message,
+  onReset,
+}: {
+  message?: string | null;
+  onReset: () => void;
+}) {
   return (
     <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
       <h2 className="font-serif text-[2.1rem] leading-none text-[#5b4658]">
         Something went wrong.
       </h2>
+      {message ? (
+        <p className="mt-4 max-w-[17rem] text-sm leading-6 text-[#6c5668] sm:max-w-[19rem]">
+          {message}
+        </p>
+      ) : null}
       <button
         onClick={onReset}
         className="mt-8 rounded-full bg-[#fff2f3] px-5 py-3 text-[11px] font-medium tracking-[0.26em] text-[#624d5f] transition-colors hover:bg-white"
@@ -608,7 +695,7 @@ function SiteFooter({
     >
       <p className="leading-none">by</p>
       <a
-        href="https://ente.com/?utm_source=befake"
+        href="https://ente.com/"
         className="mt-2 inline-flex justify-center text-white transition-opacity hover:opacity-75"
       >
         <EnteMark />
@@ -738,7 +825,7 @@ export default function Home() {
           ) : loading ? (
             <LoadingScreen imageSrc={previewImage} />
           ) : error ? (
-            <ErrorScreen onReset={reset} />
+            <ErrorScreen message={error} onReset={reset} />
           ) : result ? (
             <ResultScreen result={result} onTryAnotherPhoto={openImagePicker} />
           ) : null}

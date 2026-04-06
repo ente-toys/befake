@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
+const instrumentSerif = localFont({
+  src: "./fonts/instrument-serif-latin-400.woff2",
+  display: "swap",
   weight: "400",
-  subsets: ["latin"],
   variable: "--font-instrument-serif",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter-latin-variable.woff2",
+  display: "swap",
+  weight: "100 900",
   variable: "--font-inter",
 });
 
