@@ -120,7 +120,7 @@ export default function Privacy() {
           </section>
         </div>
 
-        <div className="mt-16 pt-8 border-t border-[color:var(--line)]">
+        <div className="mt-8">
           <Link
             href="/"
             className="text-sm text-[color:var(--muted)] transition-colors hover:text-[color:var(--ink)]"

@@ -4,8 +4,6 @@ const EXPORT_WIDTH = 1080;
 const EXPORT_HEIGHT = 1080;
 const FILE_NAME = "befake.png";
 const SIDE_STRIPE_RULE_WIDTH = 140;
-const ENTE_MARK_SRC = "/ente.svg";
-const ENTE_MARK_BOX_ASPECT_RATIO = 28 / 66;
 const ORNAMENT_COLOR = "rgba(141, 115, 130, 0.65)";
 
 export interface ResultShareCardData {
@@ -277,37 +275,6 @@ function fillRoundedRect(
   context.fill();
 }
 
-function drawEnteMark(
-  context: CanvasRenderingContext2D,
-  image: HTMLImageElement,
-  x: number,
-  y: number,
-  width: number,
-) {
-  const height = width * ENTE_MARK_BOX_ASPECT_RATIO;
-  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
-  const drawX = x + (width - drawWidth) / 2;
-  const drawY = y + (height - drawHeight) / 2;
-  const maskCanvas = document.createElement("canvas");
-  maskCanvas.width = Math.max(Math.ceil(drawWidth), 1);
-  maskCanvas.height = Math.max(Math.ceil(drawHeight), 1);
-
-  const maskContext = maskCanvas.getContext("2d");
-  if (!maskContext) {
-    throw new Error("2D canvas is unavailable");
-  }
-
-  maskContext.drawImage(image, 0, 0, maskCanvas.width, maskCanvas.height);
-  maskContext.globalCompositeOperation = "source-in";
-  maskContext.fillStyle = "#ffffff";
-  maskContext.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
-
-  context.drawImage(maskCanvas, drawX, drawY, drawWidth, drawHeight);
-  return { height, width };
-}
-
 function fillMeshBackground(context: CanvasRenderingContext2D) {
   context.fillStyle = "#ebbfbc";
   context.fillRect(0, 0, EXPORT_WIDTH, EXPORT_HEIGHT);
@@ -449,9 +416,8 @@ export async function createResultShareImage(card: ResultShareCardData) {
 
   const serifFamily = getFamilyFromVariable("--font-instrument-serif", "serif");
   const sansFamily = getFamilyFromVariable("--font-inter", "sans-serif");
-  const [image, enteMarkImage] = await Promise.all([
+  const [image] = await Promise.all([
     loadImage(card.imageSrc),
-    loadImage(ENTE_MARK_SRC),
     ensureFontsLoaded(serifFamily, sansFamily),
   ]);
   const verdict = formatVerdictLabel(card.verdict);
@@ -519,37 +485,11 @@ export async function createResultShareImage(card: ResultShareCardData) {
   context.font = `400 ${verdictFontSize}px ${serifFamily}`;
   context.fillText(verdict, badgeX + badgePaddingX, verdictY);
 
-  context.textAlign = "left";
+  context.textAlign = "center";
   context.textBaseline = "alphabetic";
   context.fillStyle = "#5a3564";
   context.font = `400 60px ${serifFamily}`;
-  context.fillText("BeFa.ke", 72, 1002);
-
-  const footerTop = 944;
-  const byText = "by";
-  const byGap = 20;
-  const enteMarkWidth = 126;
-  const enteMarkYOffset = 6;
-  context.font = `500 28px ${sansFamily}`;
-  const byWidth = context.measureText(byText).width;
-  const groupWidth = byWidth + byGap + enteMarkWidth;
-  const groupStartX = EXPORT_WIDTH - 72 - groupWidth;
-  const enteMarkX = groupStartX + byWidth + byGap;
-  context.fillStyle = "#7c6676";
-  const enteMarkPosition = drawEnteMark(
-    context,
-    enteMarkImage,
-    enteMarkX,
-    footerTop + enteMarkYOffset,
-    enteMarkWidth,
-  );
-  const byMetrics = context.measureText(byText);
-  const byBaseline =
-    footerTop +
-    enteMarkPosition.height / 2 +
-    (byMetrics.actualBoundingBoxAscent - byMetrics.actualBoundingBoxDescent) / 2 +
-    12;
-  context.fillText(byText, groupStartX, byBaseline);
+  context.fillText("BeFake", EXPORT_WIDTH / 2, 1002);
 
   return canvasToPngBlob(canvas);
 }
