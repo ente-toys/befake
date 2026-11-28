@@ -1,10 +1,11 @@
 import { SCENARIOS, type Scenario } from './scenarios';
+import { ENTE_ID, ENTE_PERSON, ENTE_CONTENT, ENTE_INTRO_ID, enteComments } from './ente';
 
 export type Person = { id: number; username: string; name: string; bio: string; city: string; initials: string; color: string };
-export type Post = Scenario & { scenarioId?: string; author: number; type: 'post' | 'reel'; createdAt?: number; personal?: boolean; audioAuthor?: number; duration: number; variant: number; tagged?: number[] };
+export type Post = Scenario & { scenarioId?: string; author: number; type: 'post' | 'reel'; createdAt?: number; personal?: boolean; audioAuthor?: number; duration: number; variant: number; tagged?: number[]; pinned?: boolean };
 export type Comment = { id: string; author: number; text: string; likes: number; replyTo?: string; createdAt?: number };
 export type Story = { id: string; author: number; slides: string[]; createdAt?: number; poll?: { question: string; options: [string, string] }; closeFriends?: boolean; pollSlide?: number; postId?: string };
-export const PEOPLE_COUNT = 1200;
+export const PEOPLE_COUNT = ENTE_ID + 1;
 export const SELF = 0;
 
 const cast = [
@@ -48,6 +49,7 @@ const cities = ['Chicago, IL', 'Brooklyn, NY', 'Austin, TX', 'Los Angeles, CA', 
 export function hash(n: number) { let x = Math.imul(n ^ 0x45d9f3b, 0x45d9f3b); x ^= x >>> 16; return x >>> 0; }
 export function person(id: number): Person {
   id = Math.max(0, Math.min(PEOPLE_COUNT - 1, Math.floor(Number(id)) || 0));
+  if (id === ENTE_ID) return ENTE_PERSON;
   const c = cast[id];
   const first = firstNames[(id - 32 + firstNames.length * 10) % firstNames.length];
   const last = lastNames[Math.floor(Math.max(0, id - 32) / firstNames.length) % lastNames.length];
@@ -55,7 +57,11 @@ export function person(id: number): Person {
   return { id, username: c?.[0] ?? `${first.toLowerCase()}.${last.toLowerCase()}${id > 1100 ? id : ''}`, name, bio: c?.[2] ?? bios[hash(id) % bios.length], city: id < 4 ? cities[0] : cities[hash(id + 2) % cities.length], initials: name.split(' ').map(s => s[0]).slice(0, 2).join(''), color: ['#292929', '#303030', '#373737', '#3e3e3e'][id % 4] };
 }
 export const MAIN_PEOPLE = Array.from({ length: 32 }, (_, i) => person(i));
-export function baseFollows(from: number, to: number) { return from !== to && (from < 4 && to < 4 || hash(from * 1291 + to * 31) % 100 < (from === 0 ? 51 : to === 0 ? 44 : 12)); }
+export function baseFollows(from: number, to: number) {
+  if (from === ENTE_ID) return false;
+  if (to === ENTE_ID) return [1, 2, 3, 6, 9, 14, 23, 27].includes(from);
+  return from !== to && (from < 4 && to < 4 || hash(from * 1291 + to * 31) % 100 < (from === 0 ? 51 : to === 0 ? 44 : 12));
+}
 export function relationshipIds(id: number, direction: 'followers' | 'following', overrides: Record<string, boolean> = {}, followers: Record<string, boolean> = {}) {
   return Array.from({ length: PEOPLE_COUNT }, (_, i) => i).filter(i => {
     const from = direction === 'followers' ? i : id, to = direction === 'followers' ? id : i;
@@ -94,8 +100,8 @@ function catalogSlot(index: number) {
 // The openings are edited by scenario name, independently of immutable catalog IDs.
 // Home and Reels have separate fixed sequences; browsing one never reorders the other.
 const HOME_OPENING = [
-  'photo-dump', 'beach-dump', 'candid-request', 'fifteen-minute-dinner',
-  'ai-vacation', 'dog-and-stick', 'correction-bait', 'paid-closeness', 'hotel-ad-following-me',
+  'photo-dump', 'self-made-family-house', 'headphones-ad-listening', 'forgotten-reel',
+  'ai-vacation', 'dog-and-stick', 'correction-bait', 'paid-closeness', 'beach-dump',
 ];
 const REEL_OPENING = [
   'forgotten-reel', 'shirt-off-weather-report', 'fake-podcast', 'cat-box',
@@ -178,11 +184,15 @@ function orderedCatalog(surface: 'home' | 'reels') {
       const adDue = order.length >= adPositions[adsPlaced];
       const reelAdDue = reelsPlaced >= reelAdPositions[reelAdsPlaced];
       const ordinary = remaining.filter(i => !SCENARIOS[i].isAd);
-      const dueAds = availableAds.filter(i => adDue || reelAdDue && SCENARIOS[i].mediaType === 'reel');
+      // The edited opening may contain an early ad. Finish the last edition's
+      // ads in time to leave ordinary cards on both sides of the loop seam.
+      const remainingVideo = remaining.filter(i => SCENARIOS[i].mediaType === 'reel');
+      const dueAds = availableAds.filter(i => adDue || reelAdDue && SCENARIOS[i].mediaType === 'reel'
+        || edition === EDITIONS - 1 && (remaining.length <= homeGap + (adCount - adsPlaced) * 9
+          || SCENARIOS[i].mediaType === 'reel' && remainingVideo.length <= 10 + (reelAdCount - reelAdsPlaced) * 7));
       const pool = dueAds.length ? dueAds : ordinary;
       const candidates = pool.length ? pool : remaining;
       const recentHome = recentScenes.map(j => SCENARIOS[j]), recentVideo = recentReels.map(j => SCENARIOS[j]);
-      const remainingVideo = remaining.filter(i => SCENARIOS[i].mediaType === 'reel');
       const cadenceCounts = new Map<Scenario['cadence'], { home: number; video: number }>();
       remaining.forEach(i => {
         const s = SCENARIOS[i];
@@ -238,6 +248,7 @@ function orderedCatalog(surface: 'home' | 'reels') {
     }
     ids.push(...order.map(i => canonicalPostId(i, edition)));
   }
+  if (!reelsOnly) ids.unshift(ENTE_INTRO_ID);
   orderedCatalogs.set(surface, ids);
   return ids;
 }
@@ -251,6 +262,7 @@ export function postCopy(p: Post): Post {
 }
 export function post(id: string, personal: Post[] = []): Post | undefined {
   const own = personal.find(p => p.id === id); if (own) return postCopy(own);
+  const authored = ENTE_CONTENT.find(p => p.id === id); if (authored) return postCopy(authored);
   const match = /^p-(\d+)$/.exec(id), profile = /^u-(\d+)-(\d+)$/.exec(id);
   if (!match && !profile) return undefined;
   let index = Number(match?.[1] ?? profile?.[2]);
@@ -258,7 +270,7 @@ export function post(id: string, personal: Post[] = []): Post | undefined {
   const slot = catalogSlot(index);
   let scenario = SCENARIOS[slot.scenario], author = scenario.author;
   if (profile) {
-    author = Number(profile[1]); if (author >= PEOPLE_COUNT) return undefined;
+    author = Number(profile[1]); if (author >= ENTE_ID) return undefined;
     const eligible = SCENARIOS.slice(0, ORIGINAL_SCENARIOS).filter(s => s.author === (author === 0 ? 1 : (author - 1) % 31 + 1));
     scenario = eligible[index % eligible.length] ?? scenario;
   }
@@ -270,21 +282,24 @@ export function post(id: string, personal: Post[] = []): Post | undefined {
   return postCopy({ ...scenario, id, scenarioId: scenario.id, author, slides: body, caption, comments, duration: 9000 + hash(index) % 10000, variant, type: scenario.mediaType });
 }
 export function profilePostIds(author: number) {
+  const authored = ENTE_CONTENT.filter(p => p.author === author).map(p => p.id);
+  if (author === ENTE_ID) return authored;
   const canonical = SCENARIOS.flatMap((s, i) => s.author === author ? [canonicalPostId(i)] : []);
   const originalCount = SCENARIOS.slice(0, ORIGINAL_SCENARIOS).filter(s => s.author === author).length;
-  return [...canonical, ...Array.from({ length: 24 }, (_, i) => `u-${author}-${i + originalCount}`)];
+  return [...authored, ...canonical, ...Array.from({ length: 24 }, (_, i) => `u-${author}-${i + originalCount}`)];
 }
 export function audioPostIds(audio: string, owner: number | undefined, personal: Post[] = []) {
   const catalog = SCENARIOS.flatMap((scenario, index) => owner === undefined || scenario.author === owner ? Array.from({ length: scenario.variants.length + 1 }, (_, edition) => canonicalPostId(index, edition)) : []);
-  const candidates = [...personal.map(p => p.id), ...catalog, ...(owner === undefined ? [] : profilePostIds(owner))];
+  const candidates = [...personal.map(p => p.id), ...ENTE_CONTENT.map(p => p.id), ...catalog, ...(owner === undefined ? [] : profilePostIds(owner))];
   return [...new Set(candidates)].filter(id => { const p = post(id, personal); return p && (p.type === 'reel' || p.personal && p.audio !== 'original audio') && p.audio === audio && (owner === undefined || (p.audioAuthor ?? p.author) === owner); });
 }
 export function seededComments(p: Post): Comment[] {
   if (p.personal) return [];
+  if (ENTE_CONTENT.some(item => item.id === p.id)) return enteComments(p);
   return p.comments.map((text, i) => ({ id: `${p.id}-c-${i}`, author: i === 1 ? p.author : (p.author + i * 3 + 1) % 31 + 1, text, likes: (hash(p.id.length * 13 + i) % 29), replyTo: i === 1 ? `${p.id}-c-0` : undefined }));
 }
-export function likesFor(p: Post) { return 17 + hash(p.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % 470; }
-export function likersFor(p: Post) { return Array.from({ length: likesFor(p) }, (_, i) => 1 + (i * 7 + p.author) % (PEOPLE_COUNT - 1)); }
+export function likesFor(p: Post) { return p.author === ENTE_ID ? [83, 41, 36][ENTE_CONTENT.findIndex(item => item.id === p.id)] ?? 0 : 17 + hash(p.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % 470; }
+export function likersFor(p: Post) { return Array.from({ length: likesFor(p) }, (_, i) => 1 + (i * 7 + p.author) % (ENTE_ID - 1)); }
 export const STORY_AUTHORS = [1, 6, 2, 3, 17, 15, 9, 5, 13, 7, 14, 23, 29, 4];
 // Fixed editorial rank within each group; a green ring identifies the audience,
 // not a separate ranking category.
@@ -326,4 +341,4 @@ export function highlightStory(author: number, index: number): Story {
   return { id: `highlight-${author}-${index}`, author, slides: [...content.slides], postId: source };
 }
 export function taggedPeople(p: Post) { if (p.id === 'p-0') return [0, 2, 3]; if (p.tagged) return p.tagged; return !p.personal && p.topic === 'life' ? [...new Set([0, 1, 2, 3].filter(id => id !== p.author))] : []; }
-export function taggedPostIds(author: number) { return SCENARIOS.flatMap((_, i) => taggedPeople(post(canonicalPostId(i))!).includes(author) ? [canonicalPostId(i)] : []); }
+export function taggedPostIds(author: number) { return [...ENTE_CONTENT.filter(p => taggedPeople(p).includes(author)).map(p => p.id), ...SCENARIOS.flatMap((_, i) => taggedPeople(post(canonicalPostId(i))!).includes(author) ? [canonicalPostId(i)] : [])]; }

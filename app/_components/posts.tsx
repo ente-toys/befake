@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { baseFollows, catalogPostIds, likesFor, person, post, postCopy, postId, seededComments, shortCount, relativeTime, taggedPeople, storyAuthorIds, story, type Post } from '../_lib/world';
+import { baseFollows, catalogPostIds, likesFor, person, post, postCopy, postId, seededComments, shortCount, taggedPeople, storyAuthorIds, story, type Post } from '../_lib/world';
 import { useApp, useViewState } from './context';
 import { Avatar, Icon, IconButton, Wordmark } from './ui';
+import { ENTE_ID, ENTE_INTRO_ID } from '../_lib/ente';
 import { PublishingBanner } from './publishing';
 
 export function openPost(p: Post, go: ReturnType<typeof useApp>['go']) { go({ page: p.type === 'reel' ? 'reels' : 'post', id: p.id }); }
@@ -24,14 +25,14 @@ export function PostActions({ p: source, rail = false }: { p: Post; rail?: boole
   const actions = [
     { key: 'like', icon: 'heart', text: p.actions.like, active: state.liked[p.id], count: shortCount((p.personal ? 0 : likesFor(p)) + (state.liked[p.id] ? 1 : 0)), action: () => { dispatch({ type: 'like', id: p.id }); if (!state.liked[p.id]) toast(p.responses.like); } },
     { key: 'comment', icon: 'comment', text: p.actions.comment, active: false, count: String(count), action: () => open({ type: 'comments', id: p.id }) },
-    { key: 'repost', icon: 'repost', text: p.actions.repost, active: state.reposted[p.id] !== undefined, count: String((p.personal ? 0 : 7 + p.author) + (state.reposted[p.id] !== undefined ? 1 : 0)), action: () => { dispatch({ type: 'repost', id: p.id }); toast(state.reposted[p.id] !== undefined ? 'Removed from your reposts' : p.responses.repost); } },
-    { key: 'share', icon: 'send', text: p.actions.share, active: false, count: String(p.personal ? 0 : 3 + p.author * 2), action: () => open({ type: 'share', id: p.id }) },
+    { key: 'repost', icon: 'repost', text: p.actions.repost, active: state.reposted[p.id] !== undefined, count: String((p.personal ? 0 : p.author === ENTE_ID ? 5 : 7 + p.author) + (state.reposted[p.id] !== undefined ? 1 : 0)), action: () => { dispatch({ type: 'repost', id: p.id }); toast(state.reposted[p.id] !== undefined ? 'Removed from your reposts' : p.responses.repost); } },
+    { key: 'share', icon: 'send', text: p.actions.share, active: false, count: String(p.personal ? 0 : p.author === ENTE_ID ? 12 : 3 + p.author * 2), action: () => open({ type: 'share', id: p.id }) },
     { key: 'save', icon: 'bookmark', text: p.actions.save, active: !!state.saved[p.id], count: '', action: () => { dispatch({ type: 'save', id: p.id, collection: !state.saved[p.id] ? p.collection : undefined }); toast(state.saved[p.id] ? 'Removed from saved' : p.responses.save); } },
   ];
   return <div className={rail ? 'reel-actions' : 'post-actions'}>{actions.map(a => { const button = <button key={a.key} className={`post-action action-${a.key} ${a.active ? `active ${a.key}` : ''}`} aria-label={`${a.active && a.key === 'like' ? 'Unlike' : a.active && a.key === 'save' ? 'Unsave' : a.key[0].toUpperCase() + a.key.slice(1)}: ${a.text}`} aria-pressed={['like', 'save', 'repost'].includes(a.key) ? !!a.active : undefined} onClick={a.action} onContextMenu={e => { if (a.key === 'save' || a.key === 'repost') { e.preventDefault(); open({ type: a.key === 'save' ? 'collections' : 'repost', id: p.id }); } }}><span className="action-icon"><Icon name={a.icon} size={rail ? 27 : 25} filled={!!a.active && ['like', 'save'].includes(a.key)}/>{!rail && a.count !== '0' && ['like', 'comment', 'repost', 'share'].includes(a.key) && <span className="inline-count">{a.count}</span>}</span>{rail && a.key !== 'like' && a.count && <span className="action-count">{a.count}</span>}<span className={rail ? "action-bubble" : "action-copy"}>{a.text}</span></button>; return rail && a.key === 'like' ? <div className="reel-like-group" key={a.key}>{button}<button className="action-count like-count" aria-label="View likes" onClick={() => open({ type: 'likes', id: p.id })}>{a.count}</button></div> : button; })}</div>;
 }
 export function PostCard({ p }: { p: Post }) {
-  const { state, dispatch, open, go } = useApp(); const [slide, setSlide] = useViewState(`carousel:${p.id}`, 0), [heart, setHeart] = useState(false), [expanded, setExpanded] = useState(false);
+  const { state, dispatch, open, go, nav } = useApp(); const [slide, setSlide] = useViewState(`carousel:${p.id}`, 0), [heart, setHeart] = useState(false), [expanded, setExpanded] = useState(false);
   const media = useRef<HTMLDivElement>(null);
   const carousel = useRef<HTMLDivElement>(null), currentSlide = useRef(slide), slideTimer = useRef<ReturnType<typeof setTimeout>>();
   const pointer = useRef({ id: -1, x: 0, y: 0, last: 0, at: 0, left: 0, moved: false, dragging: false, vertical: false });
@@ -113,10 +114,9 @@ export function PostCard({ p }: { p: Post }) {
   const author = person(p.author); const doubleLike = () => { dispatch({ type: 'like', id: p.id, value: true }); setHeart(true); clearTimeout(heartTimer.current); heartTimer.current = setTimeout(() => setHeart(false), 850); };
   useEffect(() => () => clearTimeout(heartTimer.current), []);
   useEffect(() => { setExpanded(false); setHeart(false); }, [p.id]);
-  const comments = seededComments(p).length + (state.comments[p.id]?.length ?? 0);
   const photoMusic = p.type === 'post' && p.personal && p.audio !== 'original audio';
   return <article className={`post-card ${p.type === 'reel' ? 'reel-card' : ''}`} data-post-id={p.id}>
-    <div className="post-header"><Avatar id={p.author} size={34} onClick={() => go({ page: 'profile', id: String(p.author) })}/><div className="post-byline"><button className="username" onClick={() => go({ page: 'profile', id: String(p.author) })}>{author.username}</button><div className="post-metadata"><button className="post-location" onClick={() => go(p.type === 'reel' || photoMusic ? { page: 'audio', id: p.audio, source: `audio:${p.audioAuthor ?? p.author}` } : { page: 'location', id: p.location })}>{p.type === 'reel' || photoMusic ? <><Icon name="music" size={11}/><span>{p.audio}</span></> : p.location || author.city}</button>{photoMusic && <><span aria-hidden="true">·</span><button className="post-location" onClick={() => go({ page: 'location', id: p.location })}>{p.location || author.city}</button></>}</div></div>{p.author !== 0 && !(state.following[p.author] ?? baseFollows(0, p.author)) && <button className="text-button small" onClick={() => dispatch({ type: 'follow', id: p.author, value: true })}>Follow</button>}<IconButton icon="options" label={`More options for ${author.username}'s post`} onClick={() => open({ type: 'postMenu', id: p.id })}/></div>
+    <div className="post-header"><Avatar id={p.author} size={34} onClick={() => go({ page: 'profile', id: String(p.author) })}/><div className="post-byline"><button className="username" onClick={() => go({ page: 'profile', id: String(p.author) })}>{author.username}</button><div className="post-metadata">{p.author === ENTE_ID ? <span className="post-location">Suggested for you</span> : <button className="post-location" onClick={() => go(p.type === 'reel' || photoMusic ? { page: 'audio', id: p.audio, source: `audio:${p.audioAuthor ?? p.author}` } : { page: 'location', id: p.location })}>{p.type === 'reel' || photoMusic ? <><Icon name="music" size={11}/><span>{p.audio}</span></> : p.location || author.city}</button>}{photoMusic && <><span aria-hidden="true">·</span><button className="post-location" onClick={() => go({ page: 'location', id: p.location })}>{p.location || author.city}</button></>}</div></div>{p.author !== 0 && !(state.following[p.author] ?? baseFollows(0, p.author)) && <button className="text-button small" onClick={() => dispatch({ type: 'follow', id: p.author, value: true })}>Follow</button>}<IconButton icon="options" label={`More options for ${author.username}'s post`} onClick={() => open({ type: 'postMenu', id: p.id })}/></div>
     <div ref={media} className={`post-media ${sliding ? 'sliding' : ''}`} data-horizontal-gesture={p.slides.length > 1 ? 'carousel' : undefined} onPointerDown={startPointer} onPointerMove={movePointer} onPointerUp={e => {
       const gesture = pointer.current;
       if (gesture.id !== e.pointerId) return;
@@ -136,13 +136,11 @@ export function PostCard({ p }: { p: Post }) {
       {heart && <span className="big-heart"><Icon name="heart" size={88} filled/></span>}
     </div>
     <div className="post-footer">{p.slides.length > 1 && <div className="pagination">{p.slides.map((_, i) => <button key={i} className={slide === i ? 'selected' : ''} aria-label={`Go to slide ${i + 1}`} onClick={() => goToSlide(i)}/>)}</div>}<PostActions p={p}/>
-      <button className="post-likes" onClick={() => open({ type: 'likes', id: p.id })}>{p.personal ? state.liked[p.id] ? '1 like' : 'Be the first to like this' : `${state.liked[p.id] ? 'Liked by you' : 'Liked by ' + person(p.author % 31 + 1).username} and others`}</button>
-      <div className={`caption ${expanded ? 'expanded' : ''}`}><button className="username" onClick={() => go({ page: 'profile', id: String(p.author) })}>{author.username}</button>{' '}{p.caption}{p.caption.length > 90 && !expanded && <button className="muted" onClick={() => setExpanded(true)}> more</button>}</div>
-      <button className="view-comments" onClick={() => open({ type: 'comments', id: p.id })}>{comments ? `View all ${comments} comments` : 'Add a comment…'}</button><div className="post-timestamp">{p.createdAt ? relativeTime(p.createdAt) : `${1 + p.author % 7} ${p.author % 7 === 0 ? 'hour' : 'hours'} ago`}</div>
+      <div className={`caption ${expanded ? 'expanded' : ''}`}><button className="username" onClick={() => go({ page: 'profile', id: String(p.author) })}>{author.username}</button>{' '}{p.caption}{p.caption.length > 90 && !expanded && <button className="muted caption-more" onClick={() => nav.page === 'post' ? setExpanded(true) : go({ page: 'post', id: p.id })}> more</button>}</div>
     </div>
   </article>;
 }
-export function PostGrid({ ids, source }: { ids: string[]; source?: string }) { const { state, go } = useApp(); return <div className="post-grid">{ids.map(id => { const p = post(id, state.posts); if (!p) return null; return <button key={id} className="grid-tile" onClick={() => go({ page: p.type === 'reel' ? 'reels' : 'post', id: p.id, source })} aria-label={`Open ${p.type}: ${p.slides[0]}`}><span>{p.slides[0]}</span>{(p.type === 'reel' || p.slides.length > 1) && <Icon className="tile-type" name={p.type === 'reel' ? 'reels' : 'copy'} size={17}/>}</button>; })}</div>; }
+export function PostGrid({ ids, source }: { ids: string[]; source?: string }) { const { state, go } = useApp(); return <div className="post-grid">{ids.map(id => { const p = post(id, state.posts); if (!p) return null; return <button key={id} className="grid-tile" onClick={() => go({ page: p.type === 'reel' ? 'reels' : 'post', id: p.id, source })} aria-label={`Open ${p.type}: ${p.slides[0]}`}><span>{p.slides[0]}</span>{p.pinned && <span className="tile-pinned" aria-label="Pinned post"><Icon name="pushpin" size={14}/></span>}{(p.type === 'reel' || p.slides.length > 1) && <Icon className="tile-type" name={p.type === 'reel' ? 'reels' : 'copy'} size={17}/>}</button>; })}</div>; }
 
 // Keep this mounted while the visit initializes, so the decoded logo survives startup.
 export function HomeHeader() {
@@ -161,10 +159,10 @@ export function Home() {
     </div>;
 }
 function VirtualFeed({ following }: { following: boolean }) {
-  const { state, nav, scrolls, ready } = useApp(); const ref = useRef<HTMLDivElement>(null); const [windowRange, setWindowRange] = useState(() => { const height = !ready ? 720 : Math.min(window.innerWidth, 430) * 1.25 + 201; const start = Math.max(0, Math.floor((scrolls.current[nav.key ?? 0] ?? 0) / height) - 2); return { start, total: Math.max(25, start + 20) }; });
+  const { state, nav, scrolls, ready } = useApp(); const ref = useRef<HTMLDivElement>(null); const [windowRange, setWindowRange] = useState(() => { const height = !ready ? 720 : Math.min(window.innerWidth, 430) * 1.25 + 153; const start = Math.max(0, Math.floor((scrolls.current[nav.key ?? 0] ?? 0) / height) - 2); return { start, total: Math.max(25, start + 20) }; });
   useLayoutEffect(() => {
     const root = ref.current?.closest('.screen-scroll'); if (!root) return;
-    const update = () => { if (!ref.current) return; const height = ref.current.clientWidth * 1.25 + 201; const top = ref.current.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop; const start = Math.max(0, Math.floor((root.scrollTop - top) / height) - 2); setWindowRange(old => { const total = Math.max(old.total, start + 20); return old.start === start && old.total === total ? old : { start, total }; }); };
+    const update = () => { if (!ref.current) return; const height = ref.current.clientWidth * 1.25 + 153; const top = ref.current.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop; const start = Math.max(0, Math.floor((root.scrollTop - top) / height) - 2); setWindowRange(old => { const total = Math.max(old.total, start + 20); return old.start === start && old.total === total ? old : { start, total }; }); };
     update(); root.addEventListener('scroll', update, { passive: true }); const observer = new ResizeObserver(update); observer.observe(root); return () => { root.removeEventListener('scroll', update); observer.disconnect(); };
   }, []);
   const { start, total } = windowRange;
@@ -172,7 +170,8 @@ function VirtualFeed({ following }: { following: boolean }) {
     const p = post(id)!;
     return !state.hidden[id] && (!following || (state.following[p.author] ?? baseFollows(0, p.author)));
   }), [following, state.hidden, state.following]);
-  const item = (index: number) => post(available[index % available.length])!;
+  const repeating = available.filter(id => id !== ENTE_INTRO_ID);
+  const item = (index: number) => post(index < available.length ? available[index] : repeating.length ? repeating[(index - available.length) % repeating.length] : available[0])!;
   if (!available.length) return <div className="empty-state"><p>No posts here yet.</p><p className="muted">Follow a few people to see them here.</p></div>;
   return <div className="virtual-feed" ref={ref} style={{ height: `calc(${total} * var(--feed-card-height))` }}>{Array.from({ length: 9 }, (_, i) => start + i).map(i => <div className="virtual-post" key={i} style={{ top: `calc(${i} * var(--feed-card-height))`, height: 'var(--feed-card-height)' }}><PostCard p={item(i)}/></div>)}</div>;
 }

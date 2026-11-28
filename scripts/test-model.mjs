@@ -7,11 +7,12 @@ import { createRequire } from 'node:module';
 import ts from 'typescript';
 
 const directory = mkdtempSync(join(tmpdir(), 'befake-model-'));
-for (const name of ['scenarios', 'world', 'state', 'templates', 'mobile', 'conversations', 'playback']) {
+for (const name of ['scenarios', 'ente', 'world', 'state', 'templates', 'mobile', 'conversations', 'playback']) {
   const source = readFileSync(new URL(`../app/_lib/${name}.ts`, import.meta.url), 'utf8');
   writeFileSync(join(directory, `${name}.js`), ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS } }).outputText);
 }
 const require = createRequire(import.meta.url);
+const { ENTE_ID, ENTE_INTRO_ID, ENTE_POSTS, ENTE_REEL, ENTE_TAGGED_POST, ENTE_CONTENT } = require(join(directory, 'ente.js'));
 const { SCENARIOS } = require(join(directory, 'scenarios.js'));
 const { post, postId, catalogSize, canonicalPostId, catalogPostIds, reelPostIds, profilePostIds, person, PEOPLE_COUNT, relationshipIds, seededComments, taggedPeople, taggedPostIds, highlightStory, audioPostIds, postCopy } = require(join(directory, 'world.js'));
 const { initialState, reducer } = require(join(directory, 'state.js'));
@@ -142,7 +143,7 @@ test('Home and Reels keep complete, deterministic catalogs across fresh module l
   const home = catalogPostIds(), reels = reelPostIds();
   assert.equal(catalogPostIds(), home);
   assert.equal(reelPostIds(), reels);
-  assert.equal(new Set(home).size, catalogSize());
+  assert.equal(new Set(home).size, catalogSize() + 1);
   assert.deepEqual(new Set(reels), new Set(home.filter(id => post(id).type === 'reel')));
   assert.equal(new Set(reels).size, reels.length);
   // Re-evaluate the module so this checks fresh documents, not just memoization.
@@ -256,7 +257,7 @@ test('every catalog edition resolves to content, actions, comments, and a real a
     const p = post(postId(i));
     assert.ok(p.slides.every(s => typeof s === 'string' && s.trim()));
     assert.ok(p.author > 0 && p.author < 32);
-    assert.ok(seededComments(p).length >= 4);
+    assert.ok(seededComments(p).length >= (p.author === ENTE_ID ? 3 : 4));
     assert.equal(p.type, p.mediaType);
     for (const name of ['like', 'comment', 'repost', 'share', 'save']) assert.ok(p.actions[name]);
     for (const c of seededComments(p)) {
@@ -327,7 +328,7 @@ test('every reachable person has a working profile with distinct opening content
     const ids = profilePostIds(id);
     assert.equal(new Set(ids).size, ids.length);
     for (const pid of ids) assert.equal(post(pid).author, id);
-    assert.ok(new Set(ids.slice(0, 12).map(pid => post(pid).slides[0])).size > 4);
+    assert.ok(new Set(ids.slice(0, 12).map(pid => post(pid).slides[0])).size >= Math.min(5, ids.length));
   }
   assert.equal(post('broken'), undefined);
   assert.equal(post('u-999999-0'), undefined);
@@ -582,8 +583,8 @@ test('catalog additions preserve old links and mix new situations into the first
     assert.equal(p.slides[0], i < 160 ? original.slides[0] : original.variants[Math.floor(i / 160) - 1]);
   }
   const ordered = catalogPostIds();
-  assert.equal(new Set(ordered).size, catalogSize());
-  assert.deepEqual(new Set(ordered), new Set(Array.from({ length: catalogSize() }, (_, i) => postId(i))));
+  assert.equal(new Set(ordered).size, catalogSize() + 1);
+  assert.deepEqual(new Set(ordered), new Set([ENTE_INTRO_ID, ...Array.from({ length: catalogSize() }, (_, i) => postId(i))]));
   assert.ok(ordered.slice(0, 10).some(id => Number(id.slice(2)) >= 1920));
   for (const [i, scenario] of SCENARIOS.entries()) {
     for (let edition = 0; edition < 12; edition++) {
@@ -650,12 +651,12 @@ test('alternate takes stay apart in Home and Reels, including the catalog wrap',
 
 test('ads stay mixed through Home and Reels, including edition and loop boundaries', () => {
   const catalog = catalogPostIds();
-  assert.equal(new Set(catalog).size, catalogSize(), 'spacing must not duplicate or drop posts');
-  for (const [ids, minimum, spread] of [[catalog, 8, 2], [catalog.filter(id => post(id).type === 'reel'), 6, 2], [reelPostIds(), 6, 2]]) {
+  assert.equal(new Set(catalog).size, catalogSize() + 1, 'spacing must not duplicate or drop posts');
+  for (const [ids, minimum, spread, openingPosition] of [[catalog, 8, 2, 3], [catalog.filter(id => post(id).type === 'reel'), 6, 2, 0], [reelPostIds(), 6, 2, 8]]) {
     const positions = ids.flatMap((id, i) => post(id).isAd ? [i] : []);
     // More ordinary content lowers ad density; cap gaps relative to that density.
     const maximum = Math.ceil(ids.length / positions.length * spread);
-    assert.ok(positions[0] >= 6 && positions[0] <= Math.ceil(ids.length / positions.length), 'ads should appear after an ordinary opening within one average ad interval');
+    assert.equal(positions[0], openingPosition, 'the edited openings keep their intended ad position');
     for (let i = 0; i < positions.length; i++) {
       const previous = positions[(i + positions.length - 1) % positions.length];
       const between = (positions[i] - previous + ids.length) % ids.length - 1;
@@ -664,7 +665,7 @@ test('ads stay mixed through Home and Reels, including edition and loop boundari
     }
   }
   for (let edition = 0; edition < 12; edition++) {
-    const ids = new Set(catalog.slice(edition * SCENARIOS.length, (edition + 1) * SCENARIOS.length));
+    const ids = new Set(catalog.slice(1 + edition * SCENARIOS.length, 1 + (edition + 1) * SCENARIOS.length));
     SCENARIOS.forEach((scenario, index) => {
       if (scenario.isAd) assert.ok(ids.has(canonicalPostId(index, edition)), `${scenario.id} is missing from edition ${edition}`);
     });
@@ -909,8 +910,8 @@ test('the curated openings lead with recognizable behavior and different content
   const home = catalogPostIds().slice(0, 9).map(id => post(id));
   const reels = reelPostIds().slice(0, 9).map(id => post(id));
   assert.deepEqual(home.map(p => p.scenarioId), [
-    'photo-dump', 'beach-dump', 'candid-request', 'fifteen-minute-dinner',
-    'ai-vacation', 'dog-and-stick', 'correction-bait', 'paid-closeness', 'hotel-ad-following-me',
+    'ente-intro', 'photo-dump', 'self-made-family-house', 'headphones-ad-listening',
+    'forgotten-reel', 'ai-vacation', 'dog-and-stick', 'correction-bait', 'paid-closeness',
   ]);
   assert.deepEqual(reels.map(p => p.scenarioId), [
     'forgotten-reel', 'shirt-off-weather-report', 'fake-podcast', 'cat-box',
@@ -926,14 +927,16 @@ test('the curated openings lead with recognizable behavior and different content
     assert.ok(new Set(matches.map(p => p.scenarioId)).size >= 4, `${copy} needs varied later situations`);
     assert.ok(matches.some(p => p.variant === 0), `${copy} should recur before alternate takes`);
   }
-  assert.ok(reels.every(p => !home.some(h => h.scenarioId === p.scenarioId)));
+  assert.notDeepEqual(home.map(p => p.id), reels.map(p => p.id));
+  assert.equal(home.filter(p => p.isAd).length, 1);
+  assert.ok(home[3].isAd);
+  assert.ok(reels.slice(0, 8).every(p => !p.isAd));
+  assert.ok(reels[8].isAd);
   for (const opening of [home, reels]) {
-    assert.ok(opening.slice(0, 8).every(p => !p.isAd));
-    assert.ok(opening[8].isAd);
     for (const p of opening) {
       assert.ok(p.caption && p.dmReply);
       assert.equal(Object.values(p.actions).filter(Boolean).length, 5);
-      assert.ok(seededComments(p).length >= 4);
+      assert.ok(seededComments(p).length >= (p.author === ENTE_ID ? 3 : 4));
     }
   }
 });
@@ -971,4 +974,37 @@ test('playback never goes backwards on its first frame or skips after throttling
   assert.equal(advancePlayback(6490, 20, 6500), 6500);
   assert.equal(advancePlayback(6490, 20, 6500, true), 10);
   assert.equal(advancePlayback(900, 0, 6500), 900);
+});
+
+
+test('Ente has two grid posts, a reel, a real tag and coherent session interactions', () => {
+  assert.equal(person(ENTE_ID).username, 'ente');
+  assert.equal(catalogPostIds()[0], ENTE_INTRO_ID);
+  assert.equal(catalogPostIds().filter(id => post(id).author === ENTE_ID).length, 1);
+  const profile = profilePostIds(ENTE_ID).map(id => post(id));
+  assert.deepEqual(profile.filter(p => p.type === 'post').map(p => p.id), ENTE_POSTS.map(p => p.id));
+  assert.equal(ENTE_POSTS.length, 2);
+  assert.deepEqual(profile.filter(p => p.type === 'reel').map(p => p.id), [ENTE_REEL.id]);
+  assert.deepEqual(taggedPostIds(ENTE_ID), [ENTE_TAGGED_POST.id]);
+  assert.notEqual(ENTE_TAGGED_POST.author, ENTE_ID);
+  assert.ok(taggedPeople(post(ENTE_TAGGED_POST.id)).includes(ENTE_ID));
+  assert.ok(profilePostIds(ENTE_TAGGED_POST.author).includes(ENTE_TAGGED_POST.id));
+  assert.ok(audioPostIds(ENTE_REEL.audio, ENTE_ID).includes(ENTE_REEL.id));
+  assert.ok(ENTE_POSTS.every(p => p.pinned));
+  assert.equal(post('ente-private'), undefined);
+  assert.equal(post(`u-${ENTE_ID}-0`), undefined, 'no generated influencer posts for the brand');
+  for (const p of ENTE_CONTENT) {
+    assert.equal(post(p.id).author, p.author);
+    const comments = seededComments(p);
+    assert.equal(comments[1].author, p.author);
+    assert.equal(comments[1].replyTo, comments[0].id);
+    assert.equal(scriptedReply(initialState(), '2', { id: 'shared-brand', from: 0, at: 0, postId: p.id }), p.dmReply);
+  }
+  assert.deepEqual(seededComments(post(ENTE_INTRO_ID)).map(c => c.author), [1, ENTE_ID, 3]);
+  const changed = reduce(initialState(), { type: 'like', id: ENTE_INTRO_ID }, { type: 'repost', id: ENTE_INTRO_ID }, { type: 'save', id: ENTE_INTRO_ID, collection: 'All posts' });
+  assert.ok(changed.liked[ENTE_INTRO_ID]);
+  assert.ok(changed.saved[ENTE_INTRO_ID]);
+  assert.equal(changed.reposted[ENTE_INTRO_ID], '');
+  assert.equal(initialState().liked[ENTE_INTRO_ID], undefined);
+  assert.equal(initialState().saved[ENTE_INTRO_ID], undefined);
 });

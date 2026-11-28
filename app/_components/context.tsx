@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { initialState, reducer, type Action, type WorldState } from '../_lib/state';
+import { post } from '../_lib/world';
 
 export type Modal = { type: 'profileSetup' | 'banners' | 'dashboard' | 'discoverPeople' | 'threads' | 'friendMap' | 'inboxOptions' | 'inboxFilter' | 'about' | 'account' | 'attachPost' | 'attachment' | 'call' | 'collections' | 'comments' | 'conversationDetails' | 'create' | 'editMessage' | 'editProfile' | 'feedMenu' | 'groupMembers' | 'likes' | 'messageMedia' | 'messageMenu' | 'messageReactions' | 'messageTools' | 'newCollection' | 'newHighlight' | 'newMessage' | 'note' | 'noteReply' | 'people' | 'personMenu' | 'postMenu' | 'profileMenu' | 'profileShare' | 'repost' | 'requests' | 'share' | 'shareStory' | 'sharedPosts' | 'story' | 'storyMenu' | 'taggedPeople' | 'viewers'; id?: string; extra?: string; slide?: number };
 export type Screen = { page: string; id?: string; tab?: string; index?: number; source?: string; modal?: Modal; storyScreen?: { modal: Modal; key: number }; key?: number; modalDepth?: number };
@@ -10,7 +11,7 @@ const pages = new Set(['home', 'reels', 'explore', 'inbox', 'thread', 'profile',
 function readHash(freshVisit = false): Screen {
   const [p, query] = window.location.hash.slice(1).split('?'); const q = new URLSearchParams(query);
   // Personal media belongs to the previous document; its old URL cannot reopen it.
-  if ((p === 'post' || p === 'reels') && q.has('id') && !/^(p-\d+|u-\d+-\d+)$/.test(q.get('id')!)) return { page: 'home' };
+  if ((p === 'post' || p === 'reels') && q.has('id') && !post(q.get('id')!)) return { page: 'home' };
   return { page: pages.has(p) ? p : 'home', id: freshVisit && p === 'explore' ? undefined : q.get('id') ?? undefined, source: freshVisit ? undefined : q.get('source') ?? undefined, index: !freshVisit && q.has('index') ? Math.max(0, Math.min(1e8, Number(q.get('index')) || 0)) : undefined, tab: freshVisit ? undefined : q.get('tab') ?? undefined };
 }
 function urlFor(s: Screen) { const q = new URLSearchParams(); for (const k of ['id', 'index', 'source', 'tab'] as const) if (s[k] !== undefined) q.set(k, String(s[k])); return `#${s.page}${q.size ? `?${q}` : ''}`; }

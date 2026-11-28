@@ -1,3 +1,4 @@
+import { ENTE_ID } from './ente';
 import { person, post, story, type Post } from './world';
 import type { Message, Notice, WorldState } from './state';
 
@@ -37,7 +38,7 @@ export function replyActor(s: WorldState, thread: string, message: Message) {
   return thread === 'weekend' ? quoted && [1, 2, 3].includes(quoted.from) ? quoted.from : 2 : Number(thread);
 }
 export function scriptedReply(s: WorldState, thread: string, message: Message): string | undefined {
-  if (message.from !== 0 || message.call || thread === '0') return;
+  if (message.from !== 0 || message.call || thread === '0' || thread === String(ENTE_ID)) return;
   const text = normalize(message.text);
   const quoted = message.replyTo ? s.messages[thread]?.find(m => m.id === message.replyTo) : undefined;
   const context = message.storyText ?? quoted?.storyText;

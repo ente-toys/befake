@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ENTE_ID } from '../_lib/ente';
 import { person } from '../_lib/world';
 import { useApp } from './context';
 import { isTextInput } from './mobile';
@@ -7,7 +8,7 @@ import { gestureAxis, moveSheetTouch, sheetRelease, type GestureAxis, type Sheet
 
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
-  ThreadsIcon, NotificationOff02Icon, FilterHorizontalIcon, UserAdd01Icon, Globe02Icon, Menu02Icon, Home09Icon, FavouriteIcon, BubbleChatIcon, SentIcon, RepeatIcon, Bookmark02Icon,
+  PinIcon, ThreadsIcon, NotificationOff02Icon, FilterHorizontalIcon, UserAdd01Icon, Globe02Icon, Menu02Icon, Home09Icon, FavouriteIcon, BubbleChatIcon, SentIcon, RepeatIcon, Bookmark02Icon,
   Search01Icon, PlaySquareIcon, AddCircleIcon, Add01Icon, AddSquareIcon, ArrowLeft01Icon,
   ArrowDown01Icon, Cancel01Icon, MoreHorizontalIcon, Grid3X3Icon, UserSquareIcon,
   Menu01Icon, Tick01Icon, MusicNote03Icon, PlayIcon, PauseIcon, VolumeOffIcon,
@@ -23,7 +24,7 @@ const icons = {
   close: Cancel01Icon, more: MoreHorizontalIcon, grid: Grid3X3Icon, tagged: UserSquareIcon,
   menu: Menu01Icon, check: Tick01Icon, music: MusicNote03Icon, play: PlayIcon, pause: PauseIcon,
   muted: VolumeOffIcon, volume: VolumeHighIcon, smile: SmileIcon, compose: Edit02Icon,
-  link: Link01Icon, camera: Camera01Icon, pin: Location01Icon, clock: Clock01Icon,
+  pushpin: PinIcon, link: Link01Icon, camera: Camera01Icon, pin: Location01Icon, clock: Clock01Icon,
   phone: Call02Icon, video: Video01Icon, mic: Mic01Icon, image: Image01Icon, sticker: StickerIcon, text: TextIcon, star: StarIcon,
   trash: Delete02Icon, copy: Copy01Icon, eye: ViewIcon, user: UserIcon,
 };
@@ -39,9 +40,9 @@ export function IconButton({ icon, label, onClick, className = '', filled, child
 export function Wordmark({ decorative = false }: { decorative?: boolean }) {
   return <img className="brand-wordmark" src="/brand/befake-wordmark.png?v=5" width={99} height={33} alt={decorative ? '' : 'BeFake'} fetchPriority="high" decoding="sync" draggable={false}/>;
 }
-export function Avatar({ id, size = 36, ring = false, seen = false, closeFriends = false, online = false, singleInitial = false, onClick, plus = false, onAdd }: { id: number; size?: number; ring?: boolean; seen?: boolean; closeFriends?: boolean; online?: boolean; singleInitial?: boolean; onClick?: () => void; plus?: boolean; onAdd?: () => void }) {
+export function Avatar({ id, size = 36, ring = false, seen = false, closeFriends = false, online = false, singleInitial = true, onClick, plus = false, onAdd }: { id: number; size?: number; ring?: boolean; seen?: boolean; closeFriends?: boolean; online?: boolean; singleInitial?: boolean; onClick?: () => void; plus?: boolean; onAdd?: () => void }) {
   const p = person(id); const style = { width: size, height: size, '--avatar-color': p.color, '--avatar-font-size': `${Math.max(10, Math.round(size * .28))}px` } as React.CSSProperties;
-  const inner = <><span className="avatar-inner"><span className="avatar-initials">{singleInitial ? p.initials[0] : p.initials}</span></span>{online && <span className="avatar-online" role="img" aria-label="Active now"/>}{plus && !onAdd && <span className="avatar-plus"><Icon name="plus" size={13}/></span>}</>;
+  const inner = <><span className="avatar-inner">{id === ENTE_ID ? <img className="avatar-ente-logo" src="/brand/ente-avatar.jpg" alt="Ente" width={400} height={400} draggable={false}/> : <span className="avatar-initials">{singleInitial ? p.initials[0] : p.initials}</span>}</span>{online && <span className="avatar-online" role="img" aria-label="Active now"/>}{plus && !onAdd && <span className="avatar-plus"><Icon name="plus" size={13}/></span>}</>;
   const cls = `avatar ${ring ? 'ring' : ''} ${seen ? 'seen' : ''} ${closeFriends ? 'close-friends' : ''}`;
   const face = onClick ? <button className={cls} style={style} onClick={onClick} aria-label={`Open ${p.username}${ring ? ' story' : ' profile'}`}>{inner}</button> : <span className={cls} style={style}>{inner}</span>;
   return plus && onAdd ? <span className="avatar-wrap" style={{ width:size, height:size }}>{face}<button className="avatar-plus" aria-label="Add to your story" onClick={onAdd}><Icon name="plus" size={13}/></button></span> : face;
