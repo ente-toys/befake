@@ -1,0 +1,15 @@
+{
+  "tool": "Built-in image_gen",
+  "assets": [
+    {
+      "path": "public/map/chicago.jpg",
+      "prompt": "Use case: ui-mockup. Asset type: production background image for a static friends map in a mobile social app. Create a polished, flat top-down dark-mode street map of Chicago, portrait 2:3 aspect ratio, edge-to-edge. Show the real recognizable Chicago street grid from Logan Square and Wicker Park on the west to Lincoln Park, Old Town, the Loop and Lake Michigan on the east. North is up. Lake Michigan occupies the rightmost quarter with the natural Chicago shoreline. The Chicago River branches inward near the lower right/center. Many fine, crisp local streets, a few wider arterial streets, small subtly outlined blocks, dark muted green parks. Restrained navigation-map palette: charcoal #161b22 land, slightly lighter #2a303a street outlines and #353d48 main roads, deep navy #0b2134 water, muted green #1e3028 parks. Small natural gray neighborhood labels only: Logan Square, Wicker Park, Lincoln Park, Old Town, West Loop, Chicago; a few subtle arterial street labels. Fine realistic map detail, not abstract diagonal stripes. Geographic map texture must remain clear at phone size. This is a map image asset, not a screenshot: NO phone frame, NO status bar, NO app toolbar, NO buttons, NO zoom controls, NO legends, NO map pins, NO people, NO avatars, NO markers, NO watermark, NO branding. Friend pins and controls will be rendered over this image by the app."
+    },
+    {
+      "path": "public/map/earth.png",
+      "prompt": "Use case: ui-mockup. Asset type: small circular Earth thumbnail for a dark mobile messaging inbox. A single shaded realistic terrestrial globe, Africa and Europe centered, western Asia to the right, Atlantic Ocean to the left, north up, subtle dimensional sphere. Deep natural blue oceans and muted green brown land. Clean satellite-map appearance, low contrast suitable for a dark mobile app, no clouds obscuring the continents. The sphere fills 94 percent of the square canvas and is perfectly round. Transparent background outside the globe. No stand, no orbit rings, no wireframe lines, no latitude longitude grid, no outline, no text, no stars, no glow. Crisp continental coastlines so it is clearly an Earth at 80 pixels."
+    }
+  ],
+  "composition": "Static generated Chicago map with interactive HTML friend pins and friend list. Neutral avatars stay consistent with the rest of the app. No location API, panning, zooming, or external map dependency.",
+  "exports": "Map converted to JPEG at quality 85; transparent Earth resized to 240 pixels for a 78-pixel display. Original generated PNGs retained in the generation output folder."
+}

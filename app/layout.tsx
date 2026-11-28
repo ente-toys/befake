@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -17,28 +17,38 @@ const inter = localFont({
 });
 
 const title = "BeFake";
-const description = "Upload a photo and find out if you're fake enough for insta.";
+const description = "Your feed, being honest for once.";
+
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#000000', viewportFit: 'cover', interactiveWidget: 'resizes-content' };
 
 export const metadata: Metadata = {
   title,
   description,
   metadataBase: new URL("https://befa.ke"),
   icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
+    icon: [
+      { url: '/favicon.ico?v=11', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/brand/favicon-16.png?v=11', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.png?v=11', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/favicon-48.png?v=11', sizes: '48x48', type: 'image/png' },
+      { url: '/icon.png?v=11', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico?v=11',
+    apple: { url: '/brand/apple-touch-icon.png?v=11', sizes: '180x180', type: 'image/png' },
   },
   openGraph: {
     title,
     description,
-    images: ["/meta.png"],
+    siteName: "BeFake",
+    url: "https://befa.ke",
+    images: [{ url: "/meta.png?v=2", width: 1200, height: 630, alt: "BeFake smile and wordmark inside four white photo corners on black." }],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/meta.png"],
+    images: ["/meta.png?v=2"],
   },
 };
 

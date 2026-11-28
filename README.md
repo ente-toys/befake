@@ -1,5 +1,5 @@
 # BeFake
 
-Upload a photo and find out if you're fake enough for insta. Try [here](https://befa.ke).
+A social media parody about staged lives and endless scrolling. Try [here](https://befa.ke).
 
 ![BeFake meta preview](./public/meta.png)

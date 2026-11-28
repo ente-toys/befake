@@ -1,0 +1,46 @@
+{
+  "tool": "Built-in image_gen",
+  "wordmark": {
+    "path": "public/brand/befake-wordmark.png",
+    "prompt": "Use case: logo-brand. Reference image 1 is the exact lettering style to extend. Render the word \"BeFake\" instead, capital B and F, lowercase e a k e. Match the supplied 2026 lettering reference's stroke thickness, near-circular bowls, upright proportions, tight kerning, crisp angular terminal cuts, and single-storey a EXACTLY as a coherent extension of that lettering. The reference is NOT the old cursive script. The weight should be substantial and even: thick vertical strokes about one fifth of lowercase letter height. B has a straight left stem with a subtly angled top and two rounded bowls. Both e characters have a circular bowl and flat middle crossbar. F has a straight substantial stem, angled top terminal, and clean horizontal bars. a must closely match the reference a. k combines a straight stem with clean slanting arms. Do not add random waves, flourishes, pinched counters, thin strokes or whimsical terminals. Text exactly \"BeFake\", nothing else. Flat solid black ink with no gradient, no shadow, no texture. Transparent background. Very crisp polished vector-like edges. Horizontal composition, wordmark filling canvas width, minimal clear margin, all six letters visible. Designed to read at 108px wide.",
+    "reference": "User-provided lettering screenshot",
+    "display": "99 × 33 CSS pixels; 648 × 216 PNG with alpha; CSS inversion for the dark header.",
+    "revisionPrompt": "Precision edit of reference image 1. This reference already has the CORRECT stroke weight and proportions. Preserve that original medium-bold weight exactly; do NOT make any stroke thicker. Edit only the two angled top edges: flatten the top edge of the B's left vertical stem and the top edge of F's top bar by removing the triangular protrusions. The B's round bowls, the vertical stroke widths, the e crossbars and counters, the F middle bar, the a, the k, the final e, spacing, baseline and letter heights must stay exactly as in this reference. Keep the original large airy counters. Do not recreate the entire word with a heavier font. The result should look like the same exact artwork with two small slanted tips shaved flat. Solid black ink, true transparent background. Text remains exactly \"BeFake\"."
+  },
+  "icon": {
+    "path": "public/brand/befake-app-icon.png",
+    "concept": "Four white photo corners around a moderately enlarged happy face",
+    "prompt": "Use case: precise-object-edit. Edit the attached BeFake favicon with one small size adjustment. Enlarge ONLY the central smiley face (both white circular eyes and the curved white mouth together) to 120% of its current width and height, keeping it centered. Current face is too small; this should be a moderate increase, still leaving generous black space around it. Preserve the relative spacing, round eyes, mouth shape and happy expression. Keep the FOUR PHOTO CORNER BRACKETS exactly unchanged in size, position, thickness and shape. Keep the same black canvas, white flat marks, clean crisp edges and framing. No additional elements or lettering. This favicon must have two distinct visible eyes and a clear smile at 16x16 pixels.",
+    "source": "Built-in ImageGen; exec-e7a10b7a-4589-44c3-a694-dc9c163a3c16.png",
+    "preparation": "Full generated source with a centered face enlarged from v10 and equal black margins. Separate corner brackets retain open gaps at 16px. Each size exported directly from source with Lanczos3; ICO embeds dedicated 16/32/48 PNGs.",
+    "cacheVersion": 11
+  },
+  "exports": [
+    "public/favicon.ico",
+    "public/favicon.png",
+    "public/icon.png",
+    "public/brand/favicon-16.png",
+    "public/brand/favicon-48.png",
+    "public/brand/apple-touch-icon.png"
+  ],
+  "preparation": "Mechanical PNG export; wordmark alpha retained. Favicon and wordmark cache versions are independent.",
+  "openGraph": {
+    "path": "public/meta.png",
+    "tool": "Built-in image_gen",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "source": "exec-2f106df8-f215-4242-9d59-b6a5cd464751.png",
+    "composition": "Black rectangle, four white photo-corner brackets, happy face on the left and upright BeFake wordmark on the right.",
+    "initialPrompt": "Create a finished Open Graph social sharing card for BeFake, a deadpan social-media parody. Use case: logo-brand. Output a wide landscape 1.905:1 rectangle (1200 by 630 proportion). Flat pure black background. Four crisp white photo-corner brackets frame the OUTER RECTANGULAR CARD, inset generously about 65 pixels on a 1200px-wide canvas. Open sides between the four brackets; no continuous border. In the middle, a simple horizontal brand lockup: the happy face from reference image 1 on the left, without its original square corner frame; the exact BeFake wordmark shape from reference image 2 on the right, recolored solid white. The wordmark is black on transparent in the reference; carefully preserve its narrow flowing custom letter shapes and capitalization, do not replace it with a generic font. Wordmark text exactly BeFake. The smile and two eyes should be about 130px wide at 1200px canvas width; wordmark about 540px wide; a 55px gap. Align their optical centers. Keep this entire group centered within the card, plenty of black negative space, sharp clean edges. No tagline, no subtitle, no gradients, no shadows, no texture, no colored accents, no other text or symbols. This is the final simple flat graphic, not a photographed mockup.",
+    "refinementPrompt": "Precision edit of image 1, the BeFake social sharing card. Keep the entire 1.905:1 composition, pure black background, four white outer photo corner brackets, happy face size and position, black margins, and horizontal lockup unchanged. Change ONLY the typography. Image 2 is the actual BeFake wordmark with BLACK letters on a TRANSPARENT background; view it against white to read its shapes. Reproduce image 2's exact upright geometric letter shapes, recolored pure white, at the existing wordmark position. It is NOT italic, NOT handwritten, NOT cursive, NOT playful bubble lettering. Straight vertical stems in B and F and k, level horizontal crossbars in F and e, near-circular lowercase bowls, crisp clean straight terminals, single-storey a, compact letter spacing, medium regular stroke weight with generous counters. Six letters exactly BeFake. The initial result's slanting rounded cartoon type is wrong. The new wordmark must be upright, precise and understated like the supplied reference. No additional text or effects.",
+    "preparation": "Mechanical resize and black padding to 1200 by 630, PNG export. App wordmark and favicon assets remain unchanged.",
+    "metadata": {
+      "title": "BeFake",
+      "description": "Your feed, being honest for once."
+    },
+    "selection": "Second previously shown preview with upright geometric lettering, explicitly selected by the user. No new generation or lettering replacement.",
+    "cacheVersion": 2
+  }
+}
