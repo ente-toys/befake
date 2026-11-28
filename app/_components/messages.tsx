@@ -64,6 +64,15 @@ export function Thread() {
     </div>
     {reply && <div className="replying-bar" onPointerDown={keepInputFocus}><span>Replying to {reply.from === 0 ? 'yourself' : person(reply.from).name}<small>{messagePreview(reply, state.posts)}</small></span><IconButton icon="close" label="Cancel reply" onClick={() => setReply(null)}/></div>}
     {emoji && <div className="emoji-row">{['❤️', '😂', '😭', '👀', '🫶', '👍', '💀', '✨'].map(e => <button key={e} onClick={() => { setText(v => v + e); input.current?.focus({ preventScroll: true }); }}>{e}</button>)}</div>}
-    <form className="message-composer" onPointerDown={keepInputFocus} onSubmit={send}><button type="button" className="composer-circle" aria-label="Send a photo" onClick={() => open({ type: 'attachment', id, extra: 'photo' })}><Icon name="camera" size={22}/></button><input ref={input} value={text} onChange={e => setText(e.target.value)} placeholder="Message…" aria-label="Message" enterKeyHint="send" autoComplete="off" maxLength={2000}/>{text.trim() ? <button type="submit" className="text-button">Send</button> : <><IconButton icon="mic" label="Send a voice message" onClick={() => open({ type: 'attachment', id, extra: 'voice' })}/><IconButton icon="image" label="Choose a photo or post" onClick={() => open({ type: 'attachment', id, extra: 'photo' })}/></>}<IconButton icon="sticker" label="Stickers and emoji" onClick={() => open({ type: 'attachment', id, extra: 'sticker' })}/>{!text.trim() && <IconButton icon="circlePlus" label="More message options" onClick={() => open({ type: 'messageTools', id })}/>}</form>
+    <form className="message-composer" onPointerDown={keepInputFocus} onSubmit={send}>
+      <button type="button" className="composer-circle" aria-label="Send a photo" onClick={() => open({ type: 'attachment', id, extra: 'photo' })}><Icon name="camera" size={22}/></button>
+      <input ref={input} value={text} onChange={e => setText(e.target.value)} placeholder="Message…" aria-label="Message" enterKeyHint="send" autoComplete="off" maxLength={2000}/>
+      {text.trim() ? <button type="submit" className="message-send" aria-label="Send message"><Icon name="send" size={22} filled/></button> : <>
+        <IconButton icon="mic" label="Send a voice message" onClick={() => open({ type: 'attachment', id, extra: 'voice' })}/>
+        <IconButton icon="image" label="Choose a photo or post" onClick={() => open({ type: 'attachment', id, extra: 'photo' })}/>
+        <IconButton icon="sticker" label="Stickers and emoji" onClick={() => open({ type: 'attachment', id, extra: 'sticker' })}/>
+        <IconButton icon="circlePlus" label="More message options" onClick={() => open({ type: 'messageTools', id })}/>
+      </>}
+    </form>
   </div>;
 }

@@ -164,6 +164,7 @@ svg { flex-shrink:0; }
 .spinner { width:19px; height:19px; border:2px solid #333; border-top-color:#eee; border-radius:50%; animation:spin .7s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 .reels-view { height:100%; position:relative; overflow:clip; background:#050505; outline:none; touch-action:none; }
+.reels-view,.story-stage { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 .reels-header { position:absolute; top:0; left:0; right:0; display:flex; align-items:center; height:58px; padding:0 8px; z-index:4; background:linear-gradient(#0009,transparent); }
 .reels-tabs { display:flex; gap:17px; margin:auto; align-items:center; }
 .reels-tabs>button { font-size:17px; font-weight:650; color:#888; display:flex; align-items:center; gap:6px; }
@@ -204,6 +205,7 @@ svg { flex-shrink:0; }
 .reel-timeline:focus-within,.reel-timeline:hover { height:4px; }
 .pause-indicator { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:64px; height:64px; padding:0; display:grid; place-items:center; color:#fffc; z-index:2; }
 .pause-indicator svg { display:block; }
+.pause-indicator path { stroke:none; }
 .reels-view.paused .action-bubble { visibility:hidden; }
 .profile-summary { padding:15px 16px 0; }
 .profile-header.own + .profile-summary { padding-top:38px; }
@@ -591,6 +593,10 @@ html,body { font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,
 .message-composer input { font-size:15px; }
 .composer-circle { background:#3d69f6; width:34px; height:34px; }
 .message-composer .icon-button { min-width:28px; }
+.message-send { --send-color:#7638fa; flex:0 0 48px; height:34px; display:grid; place-items:center; border-radius:999px; background:var(--send-color); color:#fff; }
+.message-send svg { display:block; }
+.message-send path:first-child { stroke:none; }
+.message-send path:last-child { stroke:var(--send-color); }
 .shared-post-author { font-size:12px; }
 .shared-post-caption { font-size:12px; }
 .message-status { font-size:11px; }
