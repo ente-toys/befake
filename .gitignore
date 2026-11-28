@@ -34,8 +34,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# opennext
-/.open-next/
-
 # Local visual references and research archives (never shipped with the app)
 /.local-references/
