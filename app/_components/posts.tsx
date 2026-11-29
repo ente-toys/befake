@@ -32,7 +32,17 @@ export function PostActions({ p: source, rail = false }: { p: Post; rail?: boole
   return <div className={rail ? 'reel-actions' : 'post-actions'}>{actions.map(a => { const button = <button key={a.key} className={`post-action action-${a.key} ${a.active ? `active ${a.key}` : ''}`} aria-label={`${a.active && a.key === 'like' ? 'Unlike' : a.active && a.key === 'save' ? 'Unsave' : a.key[0].toUpperCase() + a.key.slice(1)}: ${a.text}`} aria-pressed={['like', 'save', 'repost'].includes(a.key) ? !!a.active : undefined} onClick={a.action} onContextMenu={e => { if (a.key === 'save' || a.key === 'repost') { e.preventDefault(); open({ type: a.key === 'save' ? 'collections' : 'repost', id: p.id }); } }}><span className="action-icon"><Icon name={a.icon} size={rail ? 27 : 25} filled={!!a.active && ['like', 'save'].includes(a.key)}/>{!rail && a.count !== '0' && ['like', 'comment', 'repost', 'share'].includes(a.key) && <span className="inline-count">{a.count}</span>}</span>{rail && a.key !== 'like' && a.count && <span className="action-count">{a.count}</span>}<span className={rail ? "action-bubble" : "action-copy"}>{a.text}</span></button>; return rail && a.key === 'like' ? <div className="reel-like-group" key={a.key}>{button}<button className="action-count like-count" aria-label="View likes" onClick={() => open({ type: 'likes', id: p.id })}>{a.count}</button></div> : button; })}</div>;
 }
 export function PostCard({ p }: { p: Post }) {
-  const { state, dispatch, open, go, nav } = useApp(); const [slide, setSlide] = useViewState(`carousel:${p.id}`, 0), [heart, setHeart] = useState(false), [expanded, setExpanded] = useState(false);
+  const { state, dispatch, open, go } = useApp(); const [slide, setSlide] = useViewState(`carousel:${p.id}`, 0), [heart, setHeart] = useState(false), [expanded, setExpanded] = useViewState(`caption:${p.id}`, false);
+  const caption = useRef<HTMLDivElement>(null), [captionClipped, setCaptionClipped] = useState(false);
+  useLayoutEffect(() => {
+    const element = caption.current; if (!element || expanded) return;
+    let active = true;
+    const measure = () => { if (active) setCaptionClipped(element.scrollHeight > element.clientHeight + 1); };
+    measure();
+    const observer = new ResizeObserver(measure); observer.observe(element);
+    void document.fonts.ready.then(measure);
+    return () => { active = false; observer.disconnect(); };
+  }, [p.id, p.caption, expanded]);
   const media = useRef<HTMLDivElement>(null);
   const carousel = useRef<HTMLDivElement>(null), currentSlide = useRef(slide), slideTimer = useRef<ReturnType<typeof setTimeout>>();
   const pointer = useRef({ id: -1, x: 0, y: 0, last: 0, at: 0, left: 0, moved: false, dragging: false, vertical: false });
@@ -113,7 +123,7 @@ export function PostCard({ p }: { p: Post }) {
   const heartTimer = useRef<ReturnType<typeof setTimeout>>();
   const author = person(p.author); const doubleLike = () => { dispatch({ type: 'like', id: p.id, value: true }); setHeart(true); clearTimeout(heartTimer.current); heartTimer.current = setTimeout(() => setHeart(false), 850); };
   useEffect(() => () => clearTimeout(heartTimer.current), []);
-  useEffect(() => { setExpanded(false); setHeart(false); }, [p.id]);
+  useEffect(() => { setHeart(false); }, [p.id]);
   const photoMusic = p.type === 'post' && p.personal && p.audio !== 'original audio';
   return <article className={`post-card ${p.type === 'reel' ? 'reel-card' : ''}`} data-post-id={p.id}>
     <div className="post-header"><Avatar id={p.author} size={34} onClick={() => go({ page: 'profile', id: String(p.author) })}/><div className="post-byline"><button className="username" onClick={() => go({ page: 'profile', id: String(p.author) })}>{author.username}</button><div className="post-metadata">{p.author === ENTE_ID ? <span className="post-location">Suggested for you</span> : <button className="post-location" onClick={() => go(p.type === 'reel' || photoMusic ? { page: 'audio', id: p.audio, source: `audio:${p.audioAuthor ?? p.author}` } : { page: 'location', id: p.location })}>{p.type === 'reel' || photoMusic ? <><Icon name="music" size={11}/><span>{p.audio}</span></> : p.location || author.city}</button>}{photoMusic && <><span aria-hidden="true">·</span><button className="post-location" onClick={() => go({ page: 'location', id: p.location })}>{p.location || author.city}</button></>}</div></div>{p.author !== 0 && !(state.following[p.author] ?? baseFollows(0, p.author)) && <button className="text-button small" onClick={() => dispatch({ type: 'follow', id: p.author, value: true })}>Follow</button>}<IconButton icon="options" label={`More options for ${author.username}'s post`} onClick={() => open({ type: 'postMenu', id: p.id })}/></div>
@@ -136,7 +146,7 @@ export function PostCard({ p }: { p: Post }) {
       {heart && <span className="big-heart"><Icon name="heart" size={88} filled/></span>}
     </div>
     <div className="post-footer">{p.slides.length > 1 && <div className="pagination">{p.slides.map((_, i) => <button key={i} className={slide === i ? 'selected' : ''} aria-label={`Go to slide ${i + 1}`} onClick={() => goToSlide(i)}/>)}</div>}<PostActions p={p}/>
-      <div className={`caption ${expanded ? 'expanded' : ''}`}><button className="username" onClick={() => go({ page: 'profile', id: String(p.author) })}>{author.username}</button>{' '}{p.caption}{p.caption.length > 90 && !expanded && <button className="muted caption-more" onClick={() => nav.page === 'post' ? setExpanded(true) : go({ page: 'post', id: p.id })}> more</button>}</div>
+      <div ref={caption} className={`caption ${expanded ? 'expanded' : ''}`}><button className="username" onClick={() => go({ page: 'profile', id: String(p.author) })}>{author.username}</button>{' '}{p.caption}{captionClipped && !expanded && <button className="muted caption-more" aria-label="Show full caption" aria-expanded={false} onClick={() => setExpanded(true)}> more</button>}</div>
     </div>
   </article>;
 }
@@ -159,19 +169,67 @@ export function Home() {
     </div>;
 }
 function VirtualFeed({ following }: { following: boolean }) {
-  const { state, nav, scrolls, ready } = useApp(); const ref = useRef<HTMLDivElement>(null); const [windowRange, setWindowRange] = useState(() => { const height = !ready ? 720 : Math.min(window.innerWidth, 430) * 1.25 + 153; const start = Math.max(0, Math.floor((scrolls.current[nav.key ?? 0] ?? 0) / height) - 2); return { start, total: Math.max(25, start + 20) }; });
-  useLayoutEffect(() => {
-    const root = ref.current?.closest('.screen-scroll'); if (!root) return;
-    const update = () => { if (!ref.current) return; const height = ref.current.clientWidth * 1.25 + 153; const top = ref.current.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop; const start = Math.max(0, Math.floor((root.scrollTop - top) / height) - 2); setWindowRange(old => { const total = Math.max(old.total, start + 20); return old.start === start && old.total === total ? old : { start, total }; }); };
-    update(); root.addEventListener('scroll', update, { passive: true }); const observer = new ResizeObserver(update); observer.observe(root); return () => { root.removeEventListener('scroll', update); observer.disconnect(); };
-  }, []);
+  const { state, nav, scrolls, ready } = useApp(); const ref = useRef<HTMLDivElement>(null);
+  const [estimatedHeight, setEstimatedHeight] = useState(() => !ready ? 720 : Math.min(window.innerWidth, 430) * 1.25 + 153);
+  const [heights, setHeights] = useState<Record<number, number>>({});
+  const [windowRange, setWindowRange] = useState(() => {
+    const start = Math.max(0, Math.floor((scrolls.current[nav.key ?? 0] ?? 0) / estimatedHeight) - 2);
+    return { start, total: Math.max(25, start + 20) };
+  });
   const { start, total } = windowRange;
   const available = useMemo(() => catalogPostIds().filter(id => {
     const p = post(id)!;
     return !state.hidden[id] && (!following || (state.following[p.author] ?? baseFollows(0, p.author)));
   }), [following, state.hidden, state.following]);
+  // Captions change card height. Position rows using their measured height so
+  // expanding a caption moves the next post down instead of clipping the text.
+  const offsets = useMemo(() => {
+    const values = [0];
+    for (let i = 0; i < total; i++) values.push(values[i] + (heights[i] ?? estimatedHeight));
+    return values;
+  }, [total, heights, estimatedHeight]);
+  useLayoutEffect(() => {
+    const feed = ref.current; if (!feed) return;
+    let width = 0;
+    const measureWidth = () => {
+      if (width === feed.clientWidth) return;
+      width = feed.clientWidth; setEstimatedHeight(width * 1.25 + 153); setHeights({});
+    };
+    measureWidth(); const observer = new ResizeObserver(measureWidth); observer.observe(feed);
+    return () => observer.disconnect();
+  }, [available]);
+  useLayoutEffect(() => {
+    const feed = ref.current, root = feed?.closest('.screen-scroll'); if (!feed || !root) return;
+    const update = () => {
+      const top = feed.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+      const position = Math.max(0, root.scrollTop - top);
+      let low = 0, high = offsets.length - 1;
+      while (low < high) { const mid = Math.ceil((low + high) / 2); if (offsets[mid] <= position) low = mid; else high = mid - 1; }
+      const start = Math.max(0, low - 2);
+      setWindowRange(old => {
+        const total = Math.max(old.total, start + 20);
+        return old.start === start && old.total === total ? old : { start, total };
+      });
+    };
+    update(); root.addEventListener('scroll', update, { passive: true });
+    const observer = new ResizeObserver(update); observer.observe(root);
+    return () => { root.removeEventListener('scroll', update); observer.disconnect(); };
+  }, [offsets]);
+  useLayoutEffect(() => {
+    const rows = Array.from(ref.current?.children ?? []) as HTMLElement[];
+    const measure = () => setHeights(old => {
+      const next = { ...old }; let changed = false;
+      for (const row of rows) {
+        const index = Number(row.dataset.index), height = row.getBoundingClientRect().height;
+        if (height > 0 && next[index] !== height) { next[index] = height; changed = true; }
+      }
+      return changed ? next : old;
+    });
+    measure(); const observer = new ResizeObserver(measure); rows.forEach(row => observer.observe(row));
+    return () => observer.disconnect();
+  }, [start, available, estimatedHeight]);
   const repeating = available.filter(id => id !== ENTE_INTRO_ID);
   const item = (index: number) => post(index < available.length ? available[index] : repeating.length ? repeating[(index - available.length) % repeating.length] : available[0])!;
   if (!available.length) return <div className="empty-state"><p>No posts here yet.</p><p className="muted">Follow a few people to see them here.</p></div>;
-  return <div className="virtual-feed" ref={ref} style={{ height: `calc(${total} * var(--feed-card-height))` }}>{Array.from({ length: 9 }, (_, i) => start + i).map(i => <div className="virtual-post" key={i} style={{ top: `calc(${i} * var(--feed-card-height))`, height: 'var(--feed-card-height)' }}><PostCard p={item(i)}/></div>)}</div>;
+  return <div className="virtual-feed" ref={ref} style={{ height: offsets[total] }}>{Array.from({ length: 9 }, (_, i) => start + i).map(i => <div className="virtual-post" key={i} data-index={i} style={{ top: offsets[i] }}><PostCard p={item(i)}/></div>)}</div>;
 }
