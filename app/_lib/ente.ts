@@ -17,7 +17,7 @@ export const ENTE_POSTS: Post[] = [
   brandPost({
     id: ENTE_INTRO_ID,
     slides: ['befake is a parody of the stuff we scroll through every day'],
-    caption: 'please waste your life responsibly',
+    caption: 'we made this to poke fun at what our feeds have become. we miss when social media was about keeping up with our friends',
     actions: { like: 'i feel seen', comment: 'how long have you been here?', repost: 'this explains my feed', share: 'you need to try this', save: 'waste more time later' },
     comments: ['i was supposed to be doing something', 'us too', 'okay but why am i still scrolling'],
     dmReply: 'they built a whole app for this',

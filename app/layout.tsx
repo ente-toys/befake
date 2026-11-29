@@ -17,7 +17,7 @@ const inter = localFont({
 });
 
 const title = "BeFake";
-const description = "Your feed, being honest for once.";
+const description = "A parody of the stuff we scroll through every day.";
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#000000', viewportFit: 'cover', interactiveWidget: 'resizes-content' };
 
